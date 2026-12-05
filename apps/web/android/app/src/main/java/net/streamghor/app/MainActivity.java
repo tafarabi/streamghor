@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(ExternalPlayerPlugin.class);
         registerPlugin(NativePlayerPlugin.class);
+        registerPlugin(DownloaderPlugin.class);
         registerPlugin(ScreenPlugin.class);
         super.onCreate(savedInstanceState);
         // intro sound + auto-play next video without an extra tap

@@ -35,14 +35,17 @@ public class NativePlayerPlugin extends Plugin {
         startActivityForResult(call, i, "onDone");
     }
 
-    /** A downloaded video: a file:// address inside this app's private storage, nothing else on the device. */
+    /** A downloaded video: a file:// address inside one of this app's own folders, nothing else on the device. */
     private boolean isOwnFile(String url) {
         if (!url.startsWith("file://")) return false;
         try {
             String path = android.net.Uri.parse(url).getPath();
             if (path == null) return false;
             String file = new java.io.File(path).getCanonicalPath();
-            return file.startsWith(getContext().getFilesDir().getCanonicalPath() + java.io.File.separator);
+            java.io.File[] roots = { getContext().getFilesDir(), getContext().getExternalFilesDir(null) };
+            for (java.io.File root : roots)
+                if (root != null && file.startsWith(root.getCanonicalPath() + java.io.File.separator)) return true;
+            return false;
         } catch (java.io.IOException e) {
             return false;
         }

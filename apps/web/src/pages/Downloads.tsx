@@ -61,7 +61,9 @@ export function Downloads() {
                     <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                       <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${Math.round(d.progress * 100)}%` }} />
                     </div>
-                    {d.size && d.speed ? (
+                    {d.waiting ? (
+                      <div className="mt-1 text-[0.6875rem] text-amber-300/80">{t('waitingNet')}</div>
+                    ) : d.size && d.speed ? (
                       <div className="mt-1 text-[0.6875rem] tabular-nums text-white/45">
                         {mb(Math.max(0, d.size - (d.got ?? 0)))} {t('left')} · {eta((d.size - (d.got ?? 0)) / d.speed)}
                       </div>

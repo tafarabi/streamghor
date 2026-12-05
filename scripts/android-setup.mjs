@@ -20,7 +20,7 @@ const appId = (readFileSync(join(web, 'capacitor.config.ts'), 'utf8').match(/app
 if (!appId) throw new Error('appId not found in capacitor.config.ts');
 const pkgDir = join(android, 'app/src/main/java', ...appId.split('.'));
 mkdirSync(pkgDir, { recursive: true });
-for (const f of ['ExternalPlayerPlugin.java', 'NativePlayerPlugin.java', 'PlayerUi.java', 'JanalaPlayerActivity.java', 'JanalaVlcActivity.java']) {
+for (const f of ['ExternalPlayerPlugin.java', 'NativePlayerPlugin.java', 'DownloaderPlugin.java', 'PlayerUi.java', 'JanalaPlayerActivity.java', 'JanalaVlcActivity.java']) {
   const text = readFileSync(join(web, 'android-extras', f), 'utf8').replace(/^package .*;/m, `package ${appId};`);
   writeFileSync(join(pkgDir, f), text);
 }
@@ -41,6 +41,7 @@ if (!src.includes('ExternalPlayerPlugin')) {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(ExternalPlayerPlugin.class);
         registerPlugin(NativePlayerPlugin.class);
+        registerPlugin(DownloaderPlugin.class);
         super.onCreate(savedInstanceState);
         // intro sound + auto-play next video without an extra tap
         this.bridge.getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
@@ -49,6 +50,9 @@ if (!src.includes('ExternalPlayerPlugin')) {
   writeFileSync(main, src);
 }
 if (!src.includes('NativePlayerPlugin')) writeFileSync(main, src.replace('registerPlugin(ExternalPlayerPlugin.class);', 'registerPlugin(ExternalPlayerPlugin.class);\n        registerPlugin(NativePlayerPlugin.class);'));
+// a project made before downloads existed: add the download plugin too
+src = readFileSync(main, 'utf8');
+if (!src.includes('DownloaderPlugin')) writeFileSync(main, src.replace('registerPlugin(NativePlayerPlugin.class);', 'registerPlugin(NativePlayerPlugin.class);\n        registerPlugin(DownloaderPlugin.class);'));
 
 // manifest: Android TV launcher, plain-http BDIX servers, microphone for voice search
 const mf = join(android, 'app/src/main/AndroidManifest.xml');

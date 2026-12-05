@@ -1,37 +1,58 @@
 /**
- * Offline downloads (Android only). Saves a direct-file stream to app storage with the
- * Capacitor Filesystem plugin and plays it back with no network. Streams that only play in a
- * site's web player (format 'web') or segmented live/HLS are not downloadable.
+ * Offline downloads (Android only), done by Android's own download service through the
+ * Downloader plugin: a download keeps going when the app is in the background or closed, and
+ * shows in the notification bar. This file keeps the list and asks the service how each one is doing.
+ * Streams that only play in a site's web player (format 'web') or segmented live/HLS are not downloadable.
  */
-import { Filesystem, Directory } from '@capacitor/filesystem';
-import type { PluginListenerHandle } from '@capacitor/core';
+import { registerPlugin } from '@capacitor/core';
 import type { MediaFile } from '@janala/core';
 import { db } from './db';
 import { isAndroid } from './platform';
 
 export interface Download {
   id: string;
+  /** the download service's own number for it; missing on files saved by an older version */
+  dmId?: number;
   title: string;
   label?: string; // e.g. "S1 E3"
   poster?: string;
   url: string; // source
   name: string;
-  path: string; // relative path in Directory.Data
-  uri?: string; // native file:// uri, set when done
+  /** older versions only: path inside the app's private storage */
+  path?: string;
+  uri?: string; // native file:// address, set when done
   size?: number;
   got?: number; // bytes saved so far
-  speed?: number; // bytes per second, averaged over the last second or so
+  speed?: number; // bytes per second
   progress: number; // 0..1
   status: 'downloading' | 'done' | 'error';
+  /** paused by the system: no network, or waiting to retry */
+  waiting?: boolean;
   error?: string;
   ts: number;
 }
 
+interface State {
+  id: number;
+  status: 'downloading' | 'waiting' | 'done' | 'error';
+  reason: number;
+  got: number;
+  size: number;
+  uri: string | null;
+}
+interface DownloaderPlugin {
+  start(o: { url: string; name: string; title: string }): Promise<{ id: number }>;
+  query(o: { ids: number[] }): Promise<{ items: State[] }>;
+  remove(o: { id?: number; path?: string }): Promise<void>;
+}
+const Downloader = registerPlugin<DownloaderPlugin>('Downloader');
+
 const KEY = 'downloads';
 let list: Download[] = [];
 let loaded = false;
+let timer: ReturnType<typeof setInterval> | null = null;
 const listeners = new Set<() => void>();
-const active = new Map<string, PluginListenerHandle>(); // id -> progress listener
+const marks = new Map<string, { t: number; got: number }>(); // for the speed
 
 function emit() {
   for (const l of listeners) l();
@@ -39,6 +60,70 @@ function emit() {
 async function persist() {
   await db.set(KEY, list);
   emit();
+}
+
+/** Android's reason numbers → words a person can act on */
+function why(reason: number): string {
+  if (reason === 1006) return 'Not enough storage space';
+  if (reason === 1007) return 'No storage available';
+  if (reason === 1008) return 'The server cannot continue this download';
+  if (reason >= 400 && reason < 600) return `The server answered ${reason}`;
+  return `Error ${reason}`;
+}
+
+/** Ask the download service about everything still running; stops itself when nothing is. */
+async function poll() {
+  const running = list.filter((d) => d.status === 'downloading' && d.dmId !== undefined);
+  if (!running.length) {
+    if (timer) clearInterval(timer);
+    timer = null;
+    return;
+  }
+  let items: State[];
+  try {
+    items = (await Downloader.query({ ids: running.map((d) => d.dmId!) })).items;
+  } catch {
+    return; // plugin busy or missing: try again on the next tick
+  }
+  const byId = new Map(items.map((s) => [s.id, s]));
+  const now = Date.now();
+  let changed = false; // a status change is saved; plain progress only redraws
+  list = list.map((d) => {
+    if (d.status !== 'downloading' || d.dmId === undefined) return d;
+    const s = byId.get(d.dmId);
+    if (!s) {
+      // cancelled from the notification bar, or cleared by the system
+      changed = true;
+      return { ...d, status: 'error' as const, error: 'Cancelled', speed: undefined };
+    }
+    if (s.status === 'done') {
+      changed = true;
+      marks.delete(d.id);
+      return { ...d, status: 'done' as const, progress: 1, got: s.size, size: s.size, uri: s.uri ?? undefined, speed: undefined, waiting: false };
+    }
+    if (s.status === 'error') {
+      changed = true;
+      marks.delete(d.id);
+      return { ...d, status: 'error' as const, error: why(s.reason), speed: undefined, waiting: false };
+    }
+    const m = marks.get(d.id);
+    let speed = d.speed;
+    if (!m) marks.set(d.id, { t: now, got: s.got });
+    else if (now - m.t >= 1000) {
+      // half old, half new: steady enough to read, still follows a real change within a few seconds
+      const fresh = Math.max(0, ((s.got - m.got) * 1000) / (now - m.t));
+      speed = speed ? (speed + fresh) / 2 : fresh;
+      marks.set(d.id, { t: now, got: s.got });
+    }
+    const size = s.size > 0 ? s.size : d.size;
+    return { ...d, got: s.got, size, progress: size ? Math.min(1, s.got / size) : 0, speed: s.status === 'waiting' ? 0 : speed, waiting: s.status === 'waiting' };
+  });
+  if (changed) void persist();
+  else emit();
+}
+
+function watch() {
+  if (!timer && isAndroid()) timer = setInterval(() => void poll(), 1000);
 }
 
 export const downloads = {
@@ -50,9 +135,10 @@ export const downloads = {
     if (!loaded) {
       loaded = true;
       void db.get<Download[]>(KEY).then((v) => {
-        // any download still "downloading" from a previous run was interrupted → mark error
-        list = (v ?? []).map((d) => (d.status === 'downloading' ? { ...d, status: 'error' as const } : d));
+        // a "downloading" entry from the older in-app downloader died with the app; the service's own keep running
+        list = (v ?? []).map((d) => (d.status === 'downloading' && d.dmId === undefined ? { ...d, status: 'error' as const, error: 'Interrupted' } : d));
         emit();
+        watch();
       });
     }
     return list;
@@ -70,54 +156,17 @@ export async function startDownload(meta: { title: string; label?: string; poste
   if (!canDownload(file)) throw new Error('This source cannot be downloaded (web-player or live stream).');
   if (list.some((x) => x.url === file.url && x.status !== 'error')) throw new Error('Already in Downloads');
   const id = String(Date.now()) + Math.random().toString(36).slice(2, 7);
-  const path = `downloads/${id}.${extOf(file.name, file.url)}`;
-  const d: Download = { id, title: meta.title, label: meta.label, poster: meta.poster, url: file.url, name: file.name, path, progress: 0, status: 'downloading', ts: Date.now() };
-  list = [d, ...list];
+  const { id: dmId } = await Downloader.start({ url: file.url, name: `${id}.${extOf(file.name, file.url)}`, title: meta.label ? `${meta.title} ${meta.label}` : meta.title });
+  list = [{ id, dmId, title: meta.title, label: meta.label, poster: meta.poster, url: file.url, name: file.name, size: file.size, progress: 0, status: 'downloading', ts: Date.now() }, ...list];
   await persist();
-
-  // progress ticks arrive ~10x a second: redraw only, write to storage on real state changes
-  const update = (patch: Partial<Download>, save = true) => {
-    list = list.map((x) => (x.id === id ? { ...x, ...patch } : x));
-    if (save) void persist();
-    else emit();
-  };
-
-  let mark = { t: Date.now(), got: 0, speed: 0 };
-  const handle = await Filesystem.addListener('progress', (e: { url: string; bytes: number; contentLength: number }) => {
-    if (e.url !== file.url) return;
-    // shortcut: the plugin counts in 32-bit ints, so past 2 GB it reports size 0 and negative bytes;
-    // use the size from the server listing and unwrap the counter (correct up to 4 GB)
-    const total = e.contentLength > 0 ? e.contentLength : file.size;
-    const got = e.bytes < 0 ? e.bytes + 4294967296 : e.bytes;
-    const now = Date.now();
-    if (now - mark.t >= 1000) {
-      // half old, half new: steady enough to read, still follows a real change within a few seconds
-      const fresh = ((got - mark.got) * 1000) / (now - mark.t);
-      mark = { t: now, got, speed: mark.speed ? (mark.speed + fresh) / 2 : fresh };
-    }
-    update({ got, speed: mark.speed, size: total, progress: total ? Math.min(1, got / total) : 0 }, false);
-  });
-  active.set(id, handle);
-
-  try {
-    // the plugin does not create the parent folder for a download, so make it first
-    await Filesystem.mkdir({ path: 'downloads', directory: Directory.Data, recursive: true }).catch(() => {});
-    await Filesystem.downloadFile({ url: file.url, path, directory: Directory.Data, progress: true });
-    const { uri } = await Filesystem.getUri({ directory: Directory.Data, path });
-    update({ status: 'done', progress: 1, uri, speed: undefined });
-  } catch (e) {
-    update({ status: 'error', error: e instanceof Error ? e.message : String(e) });
-  } finally {
-    await active.get(id)?.remove().catch(() => {});
-    active.delete(id);
-  }
+  watch();
 }
 
+/** Cancels it if it is still running, deletes the file, and takes it off the list. */
 export async function removeDownload(id: string): Promise<void> {
   const d = list.find((x) => x.id === id);
-  await active.get(id)?.remove().catch(() => {});
-  active.delete(id);
-  if (d) await Filesystem.deleteFile({ path: d.path, directory: Directory.Data }).catch(() => {});
+  if (d) await Downloader.remove({ id: d.dmId, path: d.path }).catch(() => {});
+  marks.delete(id);
   list = list.filter((x) => x.id !== id);
   await persist();
 }
