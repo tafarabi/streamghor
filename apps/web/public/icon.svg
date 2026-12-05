@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="StreamGhor">
+  <defs>
+    <linearGradient id="sg-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16213D"/><stop offset="1" stop-color="#070B14"/>
+    </linearGradient>
+    <linearGradient id="sg-play" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F7D98A"/><stop offset="1" stop-color="#D9A441"/>
+    </linearGradient>
+    <radialGradient id="sg-glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#F2C96B" stop-opacity=".5"/><stop offset="1" stop-color="#F2C96B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#sg-bg)"/>
+  <circle cx="256" cy="256" r="150" fill="url(#sg-glow)"/>
+  <path d="M212 170q-14 0 -14 16v140q0 16 14 16 q6 0 11 -4 l104 -66 q12 -8 0 -16 l-104 -66 q-5 -4 -11 -4 z" fill="url(#sg-play)"/>
+</svg>

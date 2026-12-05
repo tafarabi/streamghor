@@ -1,0 +1,120 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: write
+
+env:
+  APP_VERSION: 0.2.${{ github.run_number }}
+  VITE_TMDB_KEY: ${{ secrets.VITE_TMDB_KEY }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run build -w apps/web
+      - uses: actions/upload-artifact@v4
+        with: { name: web, path: apps/web/dist }
+
+  android:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 20, cache: npm }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci
+      - run: npm run build -w apps/web
+      - run: node scripts/android-setup.mjs
+      - run: npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#070B14' --splashBackgroundColor '#070B14'
+        working-directory: apps/web
+      - name: Build APK (phone + Android TV)
+        working-directory: apps/web/android
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_B64" ]; then echo "$ANDROID_KEYSTORE_B64" | base64 -d > app/janala.jks; fi
+          chmod +x gradlew
+          # release build (not debuggable — Play Protect warns far more about debug APKs), same Janala key.
+          # Without the key secret (a fork) a debug build is the only one that installs.
+          if [ -f app/janala.jks ]; then
+            ./gradlew assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk $GITHUB_WORKSPACE/StreamGhor-Android.apk
+          else
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk $GITHUB_WORKSPACE/StreamGhor-Android.apk
+          fi
+          echo "APK signed by:" && keytool -printcert -jarfile $GITHUB_WORKSPACE/StreamGhor-Android.apk | grep -m1 Owner
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: StreamGhor-Android.apk }
+
+  hub:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npm run build -w apps/web
+      - run: npm run exe -w apps/hub
+      - run: |
+          mkdir out
+          ls apps/hub/release
+          cp apps/hub/release/*win*.exe out/StreamGhor-Windows.exe
+          cp apps/hub/release/*linux* out/StreamGhor-Linux
+          cp apps/hub/release/*macos* out/StreamGhor-Mac
+          chmod +x out/StreamGhor-Mac
+          (cd out && zip -9 -q StreamGhor-Windows.zip StreamGhor-Windows.exe && zip -9 -q StreamGhor-Mac.zip StreamGhor-Mac)
+      - run: node scripts/package-tv.mjs && cp build/StreamGhor-Samsung.wgt out/ && (cp build/StreamGhor-LG.ipk out/ || echo '::warning::no LG ipk')
+      - uses: actions/upload-artifact@v4
+        with: { name: desktop-tv, path: out }
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [android, hub]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: dl, merge-multiple: true }
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dl/StreamGhor-*
+          generate_release_notes: true
+
+  # Every push to main refreshes one "beta" download page with the newest APK / exe
+  beta:
+    if: github.ref == 'refs/heads/main'
+    needs: [android, hub]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: dl, merge-multiple: true }
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: beta
+          target_commitish: ${{ github.sha }}
+          name: StreamGhor Beta (latest test build)
+          prerelease: true
+          make_latest: false
+          body: |
+            সর্বশেষ টেস্ট বিল্ড — commit ${{ github.sha }}
+            • Windows PC: **StreamGhor-Windows.exe** নামিয়ে ডাবল-ক্লিক (Windows সতর্কবার্তা দিলে "More info → Run anyway")
+            • Android ফোন / Android TV: **StreamGhor-Android.apk** ইনস্টল
+            • Samsung TV: **StreamGhor-Samsung.wgt** (Developer Mode + Apps2Samsung দিয়ে) · LG TV: **StreamGhor-LG.ipk**
+          files: dl/StreamGhor-*

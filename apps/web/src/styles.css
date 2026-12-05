@@ -1,0 +1,130 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background: #070B14;
+}
+body {
+  color: #F4F6FB;
+  letter-spacing: -0.005em;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+:lang(bn),
+html[lang='bn'] body {
+  font-family: 'Noto Sans Bengali', 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+/* rows far below the fold don't cost layout time on slow TVs */
+.row-section {
+  content-visibility: auto;
+  contain-intrinsic-size: 320px;
+}
+/* Big screens & TVs: the whole UI scales with the screen (see main.tsx) */
+html {
+  font-size: calc(16px * var(--ui-scale, 1));
+}
+html.tv .cursor-auto {
+  cursor: none;
+}
+img {
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.jl-word { animation: pageIn .5s ease-out .7s both; }
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(.4); }
+  70% { opacity: 1; transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* posters fade in once loaded, over a soft shimmer */
+.poster-img { opacity: 0; transition: opacity .45s ease; }
+.poster-img.is-loaded { opacity: 1; }
+.poster-wrap {
+  background: linear-gradient(110deg, #141D33 8%, #1C2742 18%, #141D33 33%);
+  background-size: 200% 100%;
+  animation: posterShimmer 1.4s linear infinite;
+}
+.poster-wrap.is-loaded { animation: none; background: #141D33; }
+@keyframes posterShimmer { to { background-position-x: -200%; } }
+
+/* buttons feel pressable */
+button:active:not(:disabled) { transform: scale(.97); }
+
+/* people who asked their device for less motion get (almost) none */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes fadeOut { to { opacity: 0; transform: scale(1.2); } }
+
+/* ── Lite mode: old, slow TV engines (see isOldEngine in lib/platform.ts) ──────
+   Blur, shadows and decorative animations cost each frame on a 2019 TV and make the
+   remote feel laggy. The picture stays the same, just without the extras. */
+html.lite *,
+html.lite *::before,
+html.lite *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transition-duration: 0s !important;
+}
+html.lite .animate-shimmer,
+html.lite .animate-cardIn,
+html.lite .animate-pageIn,
+html.lite .animate-fadeUp,
+html.lite .animate-fadeIn,
+html.lite .animate-float,
+html.lite .jl-word {
+  animation: none !important;
+}
+html.lite .shadow-card,
+html.lite .shadow-2xl,
+html.lite .shadow-lg {
+  box-shadow: none !important;
+}
+/* Chrome < 83 can't lay out a <button> as a grid → icons inside sat in a corner.
+   Same centring with flexbox, which those engines do support on buttons. */
+html.lite button.grid.place-items-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* Old TVs: a box with a fixed shape (aspect-video …) that also centres its content with grid gets its
+   height from an empty spacer, and in a grid that spacer became an extra row above the logo.
+   Same look with plain positioning: the box keeps its shape, the content sits in the middle. */
+html.lite .grid.place-items-center[class*='aspect-'] {
+  display: block;
+  position: relative;
+}
+html.lite .grid.place-items-center[class*='aspect-'] > * {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  -webkit-transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%);
+}
+
+/* ── shared surfaces ───────────────────────────────────────────────────────── */
+@layer components {
+  .surface { @apply rounded-2xl border border-white/[.07] bg-white/[.04]; }
+  .section-label { @apply text-xs font-semibold uppercase tracking-[.18em] text-white/45; }
+  .field { @apply w-full rounded-2xl border border-white/10 bg-ink-950/60 outline-none placeholder:text-white/30 focus:border-brand/70; }
+}

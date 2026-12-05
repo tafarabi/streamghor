@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">StreamGhor</string>
+    <string name="title_activity_main">StreamGhor</string>
+    <string name="package_name">net.streamghor.app</string>
+    <string name="custom_url_scheme">net.streamghor.app</string>
+</resources>

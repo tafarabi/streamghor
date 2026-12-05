@@ -1,0 +1,24 @@
+{
+  "name": "janala",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A free, open-source Netflix-style player for Bangladesh BDIX FTP & Live TV servers. Android, Android TV, Samsung, LG, Windows and any browser.",
+  "workspaces": [
+    "packages/core",
+    "apps/web",
+    "apps/hub",
+    "directory"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w apps/web",
+    "build": "npm run build -w apps/web && npm run build -w apps/hub",
+    "test": "npm test -w packages/core",
+    "typecheck": "npm run typecheck -w packages/core && npm run typecheck -w apps/web",
+    "hub": "npm start -w apps/hub",
+    "mock": "node scripts/mock-servers.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "AGPL-3.0-only"
+}
