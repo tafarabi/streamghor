@@ -87,11 +87,35 @@ public class DownloaderPlugin extends Plugin {
         call.resolve(ret);
     }
 
+    /** cancels and deletes every download of this app that is not in `keep` (ones the list lost track of) */
+    @PluginMethod
+    public void prune(PluginCall call) {
+        JSArray keep = call.getArray("keep", new JSArray());
+        java.util.HashSet<Long> wanted = new java.util.HashSet<>();
+        for (int i = 0; i < keep.length(); i++) wanted.add(keep.optLong(i, -1));
+        int removed = 0;
+        Cursor c = null;
+        try {
+            c = dm().query(new DownloadManager.Query());
+            while (c != null && c.moveToNext()) {
+                long id = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_ID));
+                if (!wanted.contains(id)) removed += dm().remove(id);
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (c != null) c.close();
+        }
+        JSObject ret = new JSObject();
+        ret.put("removed", removed);
+        call.resolve(ret);
+    }
+
     /** cancels a running download and deletes its file; `path` removes a file an older version saved inside the app */
     @PluginMethod
     public void remove(PluginCall call) {
-        Long id = call.getLong("id");
-        if (id != null) dm().remove(id);
+        // not call.getLong(): a small number arrives from JavaScript as an Integer and that returns null
+        JSObject data = call.getData();
+        if (data.has("id") && !data.isNull("id")) dm().remove(data.optLong("id"));
         String path = call.getString("path");
         if (path != null) {
             try {

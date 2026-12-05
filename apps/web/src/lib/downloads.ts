@@ -44,12 +44,13 @@ interface DownloaderPlugin {
   start(o: { url: string; name: string; title: string }): Promise<{ id: number }>;
   query(o: { ids: number[] }): Promise<{ items: State[] }>;
   remove(o: { id?: number; path?: string }): Promise<void>;
+  prune(o: { keep: number[] }): Promise<{ removed: number }>;
 }
 const Downloader = registerPlugin<DownloaderPlugin>('Downloader');
 
 const KEY = 'downloads';
 let list: Download[] = [];
-let loaded = false;
+let loading: Promise<void> | null = null;
 let timer: ReturnType<typeof setInterval> | null = null;
 const listeners = new Set<() => void>();
 const marks = new Map<string, { t: number; got: number }>(); // for the speed
@@ -122,6 +123,18 @@ async function poll() {
   else emit();
 }
 
+/** Reads the saved list once. Everything that changes the list waits for this first. */
+function load(): Promise<void> {
+  return (loading ??= db.get<Download[]>(KEY).then((v) => {
+    // a "downloading" entry from the older in-app downloader died with the app; the service's own keep running
+    list = (v ?? []).map((d) => (d.status === 'downloading' && d.dmId === undefined ? { ...d, status: 'error' as const, error: 'Interrupted' } : d));
+    emit();
+    watch();
+    // a download the list no longer knows (deleted while an older version could not cancel it) is stopped and removed
+    if (isAndroid()) void Downloader.prune({ keep: list.flatMap((d) => (d.dmId === undefined ? [] : [d.dmId])) }).catch(() => {});
+  }));
+}
+
 function watch() {
   if (!timer && isAndroid()) timer = setInterval(() => void poll(), 1000);
 }
@@ -132,15 +145,7 @@ export const downloads = {
     return () => listeners.delete(fn);
   },
   snapshot(): Download[] {
-    if (!loaded) {
-      loaded = true;
-      void db.get<Download[]>(KEY).then((v) => {
-        // a "downloading" entry from the older in-app downloader died with the app; the service's own keep running
-        list = (v ?? []).map((d) => (d.status === 'downloading' && d.dmId === undefined ? { ...d, status: 'error' as const, error: 'Interrupted' } : d));
-        emit();
-        watch();
-      });
-    }
+    void load();
     return list;
   },
 };
@@ -154,6 +159,7 @@ const extOf = (name: string, url: string) => (name.match(/\.(mkv|mp4|avi|webm|m4
 
 export async function startDownload(meta: { title: string; label?: string; poster?: string }, file: MediaFile): Promise<void> {
   if (!canDownload(file)) throw new Error('This source cannot be downloaded (web-player or live stream).');
+  await load(); // or starting one from a title page would overwrite the saved list
   if (list.some((x) => x.url === file.url && x.status !== 'error')) throw new Error('Already in Downloads');
   const id = String(Date.now()) + Math.random().toString(36).slice(2, 7);
   const { id: dmId } = await Downloader.start({ url: file.url, name: `${id}.${extOf(file.name, file.url)}`, title: meta.label ? `${meta.title} ${meta.label}` : meta.title });
@@ -164,6 +170,7 @@ export async function startDownload(meta: { title: string; label?: string; poste
 
 /** Cancels it if it is still running, deletes the file, and takes it off the list. */
 export async function removeDownload(id: string): Promise<void> {
+  await load();
   const d = list.find((x) => x.id === id);
   if (d) await Downloader.remove({ id: d.dmId, path: d.path }).catch(() => {});
   marks.delete(id);
