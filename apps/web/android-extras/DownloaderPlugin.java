@@ -2,8 +2,14 @@ package net.janala.app;
 
 import android.app.DownloadManager;
 import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Build;
+
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -13,16 +19,25 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 import java.io.File;
+import java.util.HashSet;
 
 /**
- * Offline downloads through Android's own download service: it keeps going when the app is in the
- * background or closed, retries after a network drop and shows progress in the notification bar.
- * Files land in this app's own folder on shared storage (no permission needed, removed on uninstall).
+ * Offline downloads. The work is done by DownloadService (the app's own background downloader);
+ * this is the door the web side talks through. Downloads started by an older version ran in
+ * Android's system downloader: those are only cleaned up here.
  */
 @CapacitorPlugin(name = "Downloader")
 public class DownloaderPlugin extends Plugin {
+    private static final String NOTIFY = "android.permission.POST_NOTIFICATIONS";
+
     private DownloadManager dm() {
         return (DownloadManager) getContext().getSystemService(Context.DOWNLOAD_SERVICE);
+    }
+
+    private void wake() {
+        try {
+            ContextCompat.startForegroundService(getContext(), new Intent(getContext(), DownloadService.class));
+        } catch (Exception ignored) { } // not allowed right now (app not on screen): the next query tries again
     }
 
     @PluginMethod
@@ -38,68 +53,57 @@ public class DownloaderPlugin extends Plugin {
             call.reject("Invalid name");
             return;
         }
-        try {
-            DownloadManager.Request r = new DownloadManager.Request(Uri.parse(url));
-            r.setTitle(call.getString("title", name));
-            r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
-            r.setDestinationInExternalFilesDir(getContext(), null, "downloads/" + name);
-            r.setAllowedOverMetered(true);
-            r.setAllowedOverRoaming(true);
-            JSObject ret = new JSObject();
-            ret.put("id", dm().enqueue(r));
-            call.resolve(ret);
-        } catch (Exception e) {
-            call.reject("Could not start the download: " + e.getMessage(), e);
-        }
+        // Android 13+: ask once so the progress shows in the notification bar; the download runs either way
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(getContext(), NOTIFY) != PackageManager.PERMISSION_GRANTED)
+            ActivityCompat.requestPermissions(getActivity(), new String[] {NOTIFY}, 4711);
+        JSObject ret = new JSObject();
+        ret.put("id", DownloadService.add(getContext(), url, name, call.getString("title", name)));
+        wake();
+        call.resolve(ret);
     }
 
-    /** state of the given downloads; one that the system no longer knows is simply left out */
+    /** state of the given downloads; one that is no longer known is simply left out */
     @PluginMethod
     public void query(PluginCall call) {
         JSArray ids = call.getArray("ids", new JSArray());
+        HashSet<Long> wanted = new HashSet<>();
+        for (int i = 0; i < ids.length(); i++) wanted.add(ids.optLong(i, -1));
         JSArray out = new JSArray();
-        long[] wanted = new long[ids.length()];
-        for (int i = 0; i < wanted.length; i++) wanted[i] = ids.optLong(i, -1);
-        if (wanted.length > 0) {
-            Cursor c = null;
-            try {
-                c = dm().query(new DownloadManager.Query().setFilterById(wanted));
-                while (c != null && c.moveToNext()) {
-                    int st = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
-                    JSObject o = new JSObject();
-                    o.put("id", c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_ID)));
-                    o.put("status", st == DownloadManager.STATUS_SUCCESSFUL ? "done" : st == DownloadManager.STATUS_FAILED ? "error" : st == DownloadManager.STATUS_PAUSED ? "waiting" : "downloading");
-                    o.put("reason", c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON)));
-                    o.put("got", c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR)));
-                    o.put("size", c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)));
-                    o.put("uri", c.getString(c.getColumnIndexOrThrow(DownloadManager.COLUMN_LOCAL_URI)));
-                    out.put(o);
-                }
-            } catch (Exception e) {
-                call.reject("Could not read the downloads: " + e.getMessage(), e);
-                return;
-            } finally {
-                if (c != null) c.close();
-            }
+        for (DownloadService.Job j : DownloadService.all(getContext())) {
+            if (!wanted.contains(j.id)) continue;
+            JSObject o = new JSObject();
+            o.put("id", j.id);
+            o.put("status", DownloadService.WORDS[j.status]);
+            o.put("reason", j.reason);
+            o.put("got", j.got);
+            o.put("size", j.size);
+            o.put("uri", j.status == DownloadService.DONE ? Uri.fromFile(DownloadService.file(getContext(), j.name)).toString() : null);
+            out.put(o);
         }
+        // the app was closed mid-download and is open again: pick the work back up
+        if (DownloadService.idleWork(getContext())) wake();
         JSObject ret = new JSObject();
         ret.put("items", out);
         call.resolve(ret);
     }
 
-    /** cancels and deletes every download of this app that is not in `keep` (ones the list lost track of) */
+    /** cancels and deletes every download that is not in `keep` (ones the list lost track of) */
     @PluginMethod
     public void prune(PluginCall call) {
         JSArray keep = call.getArray("keep", new JSArray());
-        java.util.HashSet<Long> wanted = new java.util.HashSet<>();
+        HashSet<Long> wanted = new HashSet<>();
         for (int i = 0; i < keep.length(); i++) wanted.add(keep.optLong(i, -1));
         int removed = 0;
+        for (DownloadService.Job j : DownloadService.all(getContext()))
+            if (!wanted.contains(j.id) && DownloadService.cancel(getContext(), j.id)) removed++;
+        // the old system downloader: stop whatever it still runs; a finished file is kept while the list has it
         Cursor c = null;
         try {
             c = dm().query(new DownloadManager.Query());
             while (c != null && c.moveToNext()) {
                 long id = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_ID));
-                if (!wanted.contains(id)) removed += dm().remove(id);
+                boolean done = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)) == DownloadManager.STATUS_SUCCESSFUL;
+                if (!done || !wanted.contains(id)) removed += dm().remove(id);
             }
         } catch (Exception ignored) {
         } finally {
@@ -115,7 +119,15 @@ public class DownloaderPlugin extends Plugin {
     public void remove(PluginCall call) {
         // not call.getLong(): a small number arrives from JavaScript as an Integer and that returns null
         JSObject data = call.getData();
-        if (data.has("id") && !data.isNull("id")) dm().remove(data.optLong("id"));
+        if (data.has("id") && !data.isNull("id")) {
+            long id = data.optLong("id");
+            // not ours: a file the old system downloader saved
+            if (!DownloadService.cancel(getContext(), id)) {
+                try {
+                    dm().remove(id);
+                } catch (Exception ignored) { }
+            }
+        }
         String path = call.getString("path");
         if (path != null) {
             try {

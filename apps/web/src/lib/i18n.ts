@@ -18,7 +18,7 @@ const bn = {
   about: 'সম্পর্কে', disclaimer: 'স্ট্রিমঘর নিজে কোনো ভিডিও রাখে না; এটি শুধু আপনার ISP-র সার্ভারগুলো সুন্দরভাবে দেখায়।',
   allChannels: 'সব', tvVoiceHint: 'রিমোটের 🎤 চেপে ধরে নাম বলুন, বা কীবোর্ডে লিখুন', searchPhTv: 'মুভি, সিরিজ বা চ্যানেলের নাম…', liveHintTv: 'চ্যানেল বদলান · ↑ ↓ ধরন · OK চালু · RETURN লুকান', oneAudio: 'এই ভিডিওতে বাছাই করার মতো আর কোনো অডিও পাওয়া যায়নি।', voiceUnavailable: 'এই ডিভাইসে ভয়েস সার্চ চলছে না, নাম টাইপ করে খুঁজুন।', tapSound: 'শব্দ চালু করতে চাপুন', offAir: 'এই চ্যানেলটি এখন বন্ধ আছে। অন্য চ্যানেল দেখুন।', needApp: 'এই ওয়েবসাইট থেকে সরাসরি BDIX সার্ভার খোলা যায় না', needAppSub: 'Android/TV অ্যাপ ইনস্টল করুন অথবা PC-তে StreamGhor Hub চালান।',
   added: 'যোগ হয়েছে', partnerFound: 'টি পার্টনার সার্ভারও পাওয়া গেছে', newBadge: 'নতুন', serversOnline: 'টি সার্ভার চালু',
-  trailer: 'ট্রেলার', left: 'বাকি', waitingNet: 'নেটওয়ার্কের অপেক্ষায়…',
+  trailer: 'ট্রেলার', left: 'বাকি', waitingNet: 'নেটওয়ার্কের অপেক্ষায়…', inLine: 'সিরিয়ালে আছে…',
   downloads: 'ডাউনলোড', downloadsEmpty: 'এখনো কিছু ডাউনলোড করা হয়নি। মুভি বা পর্বের পাশে ডাউনলোড আইকনে চাপুন, পরে ইন্টারনেট ছাড়াই দেখুন।', downloadStarted: 'ডাউনলোড শুরু হয়েছে', downloadFailed: 'ডাউনলোড ব্যর্থ', cantDownload: 'এই সোর্স ডাউনলোড করা যায় না (ওয়েব প্লেয়ার বা লাইভ স্ট্রিম)', deleteDownload: 'মুছে ফেলুন', watchOffline: 'অফলাইনে দেখুন',
 };
 type Dict = typeof bn;
@@ -39,7 +39,7 @@ const en: Dict = {
   about: 'About', disclaimer: 'StreamGhor stores no videos; it only shows the servers your ISP already provides.',
   allChannels: 'All', tvVoiceHint: 'Hold the remote\'s 🎤 and say the name, or type it', searchPhTv: 'Movie, series or channel name…', liveHintTv: 'change channel · ↑ ↓ category · OK play · RETURN hide', oneAudio: 'No other audio track found in this video.', voiceUnavailable: "Voice search isn't available on this device, type the name instead.", tapSound: 'Tap for sound', offAir: 'This channel is off air right now. Try another one.', needApp: "This website can't open BDIX servers directly", needAppSub: 'Install the Android/TV app or run StreamGhor Hub on a PC.',
   added: 'Added', partnerFound: 'partner servers found too', newBadge: 'NEW', serversOnline: 'servers online',
-  trailer: 'Trailer', left: 'left', waitingNet: 'Waiting for network…',
+  trailer: 'Trailer', left: 'left', waitingNet: 'Waiting for network…', inLine: 'Waiting in line…',
   downloads: 'Downloads', downloadsEmpty: 'Nothing downloaded yet. Tap the download icon next to a movie or episode, then watch it later without internet.', downloadStarted: 'Download started', downloadFailed: 'Download failed', cantDownload: "This source can't be downloaded (web player or live stream)", deleteDownload: 'Delete', watchOffline: 'Watch offline',
 };
 

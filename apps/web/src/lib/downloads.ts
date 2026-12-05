@@ -1,7 +1,7 @@
 /**
- * Offline downloads (Android only), done by Android's own download service through the
- * Downloader plugin: a download keeps going when the app is in the background or closed, and
- * shows in the notification bar. This file keeps the list and asks the service how each one is doing.
+ * Offline downloads (Android only), done by the app's own background service through the
+ * Downloader plugin: a download keeps going when the app is in the background, and shows in the
+ * notification bar. This file keeps the list and asks the service how each one is doing.
  * Streams that only play in a site's web player (format 'web') or segmented live/HLS are not downloadable.
  */
 import { registerPlugin } from '@capacitor/core';
@@ -28,13 +28,15 @@ export interface Download {
   status: 'downloading' | 'done' | 'error';
   /** paused by the system: no network, or waiting to retry */
   waiting?: boolean;
+  /** in line behind three running downloads */
+  queued?: boolean;
   error?: string;
   ts: number;
 }
 
 interface State {
   id: number;
-  status: 'downloading' | 'waiting' | 'done' | 'error';
+  status: 'queued' | 'downloading' | 'waiting' | 'done' | 'error';
   reason: number;
   got: number;
   size: number;
@@ -63,8 +65,9 @@ async function persist() {
   emit();
 }
 
-/** Android's reason numbers → words a person can act on */
+/** the service's reason numbers → words a person can act on */
 function why(reason: number): string {
+  if (reason === 1004) return 'Connection lost. Delete it and try again';
   if (reason === 1006) return 'Not enough storage space';
   if (reason === 1007) return 'No storage available';
   if (reason === 1008) return 'The server cannot continue this download';
@@ -100,7 +103,7 @@ async function poll() {
     if (s.status === 'done') {
       changed = true;
       marks.delete(d.id);
-      return { ...d, status: 'done' as const, progress: 1, got: s.size, size: s.size, uri: s.uri ?? undefined, speed: undefined, waiting: false };
+      return { ...d, status: 'done' as const, progress: 1, got: s.size, size: s.size, uri: s.uri ?? undefined, speed: undefined, waiting: false, queued: false };
     }
     if (s.status === 'error') {
       changed = true;
@@ -117,7 +120,7 @@ async function poll() {
       marks.set(d.id, { t: now, got: s.got });
     }
     const size = s.size > 0 ? s.size : d.size;
-    return { ...d, got: s.got, size, progress: size ? Math.min(1, s.got / size) : 0, speed: s.status === 'waiting' ? 0 : speed, waiting: s.status === 'waiting' };
+    return { ...d, got: s.got, size, progress: size ? Math.min(1, s.got / size) : 0, speed: s.status === 'downloading' ? speed : 0, waiting: s.status === 'waiting', queued: s.status === 'queued' };
   });
   if (changed) void persist();
   else emit();

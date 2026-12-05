@@ -20,7 +20,7 @@ const appId = (readFileSync(join(web, 'capacitor.config.ts'), 'utf8').match(/app
 if (!appId) throw new Error('appId not found in capacitor.config.ts');
 const pkgDir = join(android, 'app/src/main/java', ...appId.split('.'));
 mkdirSync(pkgDir, { recursive: true });
-for (const f of ['ExternalPlayerPlugin.java', 'NativePlayerPlugin.java', 'DownloaderPlugin.java', 'PlayerUi.java', 'JanalaPlayerActivity.java', 'JanalaVlcActivity.java']) {
+for (const f of ['ExternalPlayerPlugin.java', 'NativePlayerPlugin.java', 'DownloaderPlugin.java', 'DownloadService.java', 'PlayerUi.java', 'JanalaPlayerActivity.java', 'JanalaVlcActivity.java']) {
   const text = readFileSync(join(web, 'android-extras', f), 'utf8').replace(/^package .*;/m, `package ${appId};`);
   writeFileSync(join(pkgDir, f), text);
 }
@@ -88,6 +88,19 @@ if (!m.includes('JanalaVlcActivity'))
             android:exported="false" />
         <activity
             android:name=".JanalaPlayerActivity"`);
+// the background downloader: a foreground service with a notification, awake with the screen off
+add('<application', `    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+`);
+if (!m.includes('DownloadService'))
+  m = m.replace('        <provider', `        <service
+            android:name=".DownloadService"
+            android:foregroundServiceType="dataSync"
+            android:exported="false" />
+
+        <provider`);
 writeFileSync(mf, m);
 
 // Media3 (ExoPlayer) for the built-in player: MKV, HEVC, multi-audio, embedded subtitles
