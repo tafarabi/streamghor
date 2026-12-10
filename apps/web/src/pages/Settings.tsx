@@ -1,4 +1,4 @@
-import { Github, Heart } from 'lucide-react';
+import { Github, Heart, RefreshCw } from 'lucide-react';
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { PINNABLE_ROWS } from '@janala/core';
 import { Button, Chip, F, FocusWrap, Zone } from '../components/ui';
@@ -6,7 +6,7 @@ import { t, useLang } from '../lib/i18n';
 import { isAndroid, platform } from '../lib/platform';
 import { openUrl } from '../lib/native';
 import { toast } from '../lib/store';
-import { nativeVersion } from '../lib/updater';
+import { nativeVersion, updateNow } from '../lib/updater';
 import { APP_VERSION } from '../lib/version';
 import { settings } from '../lib/settings';
 
@@ -140,6 +140,33 @@ function pickPlayer(e: (typeof PLAYERS)[number][0], name: string, bn: boolean) {
   toast(bn ? `সেভ হয়েছে ✓ এখন থেকে ${name}` : `Saved ✓ Videos now play in ${name}`);
 }
 
+const RELEASES_URL = 'https://github.com/tafarabi/streamghor/releases/latest';
+
+function UpdateButton({ bn }: { bn: boolean }) {
+  const [busy, setBusy] = useState(false);
+  const check = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const r = await updateNow(); // 'updated' reloads the app into the new version
+      if (r === 'latest') toast(bn ? 'আপনি সর্বশেষ ভার্সন ব্যবহার করছেন' : 'You have the latest version');
+      else if (r === 'needApk') {
+        toast(bn ? 'নতুন APK লাগবে, ডাউনলোড পেজ খুলছে' : 'This update needs a new APK, opening the download page');
+        openUrl(RELEASES_URL);
+      } else if (r === 'off') toast(bn ? 'এই বিল্ডে আপডেট বন্ধ' : 'Updates are off in this build');
+    } catch {
+      toast(bn ? 'আপডেট চেক করা যায়নি, ইন্টারনেট দেখুন' : 'Could not check for updates, check your internet');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Button variant="glass" icon={<RefreshCw className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} />} onPress={check}>
+      {busy ? (bn ? 'চেক করা হচ্ছে...' : 'Checking...') : bn ? 'আপডেট চেক করুন' : 'Check for update'}
+    </Button>
+  );
+}
+
 export function SettingsPage() {
   const lang = useLang();
   const s = useSyncExternalStore(settings.subscribe, settings.get);
@@ -186,6 +213,7 @@ export function SettingsPage() {
         <p className="text-white/70">
           {APP_VERSION} · {t('autoUpdates')}
         </p>
+        {isAndroid() && <UpdateButton bn={lang === 'bn'} />}
       </Card>
       <Card>
         <ConnectionCheck />

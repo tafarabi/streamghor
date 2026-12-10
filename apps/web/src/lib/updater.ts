@@ -43,16 +43,31 @@ export async function nativeLevel(): Promise<number> {
   }
 }
 
-async function androidUpdate(v: VersionInfo) {
+export type UpdateResult = 'updated' | 'latest' | 'needApk' | 'off';
+
+/** now = the user pressed "Check for update": switch to the new version at once instead of on the next start */
+async function androidUpdate(v: VersionInfo, now = false): Promise<UpdateResult> {
   const { CapacitorUpdater } = await import('@capgo/capacitor-updater');
   const cur = await CapacitorUpdater.current();
   const nativeLevel = Number((cur.native || '0.0.0').split('.')[1]) || 0;
   if (nativeLevel < v.android.level) useStore.setState({ nativeUpdate: { url: v.android.url, kind: 'android' } });
-  if (nativeLevel < v.minNative) return; // this APK is too old for the new bundle → needs a new APK
+  if (nativeLevel < v.minNative) return 'needApk'; // this APK is too old for the new bundle → needs a new APK
   const running = cur.bundle.version === 'builtin' ? APP_VERSION : cur.bundle.version;
-  if (vnum(v.version) <= vnum(running)) return;
-  const b = await CapacitorUpdater.download({ url: `${UPDATE_BASE}/app/bundle.zip?v=${v.version}`, version: v.version });
-  await CapacitorUpdater.next({ id: b.id }); // used the next time the app starts
+  if (vnum(v.version) <= vnum(running)) return 'latest';
+  // the background check may already have downloaded it
+  const have = (await CapacitorUpdater.list()).bundles.find((b) => b.version === v.version && (b.status === 'pending' || b.status === 'success'));
+  const b = have ?? (await CapacitorUpdater.download({ url: `${UPDATE_BASE}/app/bundle.zip?v=${v.version}`, version: v.version }));
+  if (now) await CapacitorUpdater.set({ id: b.id }); // reloads the app into the new version
+  else await CapacitorUpdater.next({ id: b.id }); // used the next time the app starts
+  return 'updated';
+}
+
+/** Settings → "Check for update" (Android). Throws when offline / the update site can't be reached. */
+export async function updateNow(): Promise<UpdateResult> {
+  if (!UPDATE_BASE || !isAndroid()) return 'off';
+  const v = await latest();
+  if (!v) throw new Error('update site unreachable');
+  return androidUpdate(v, true);
 }
 
 async function hubUpdate(v: VersionInfo) {
