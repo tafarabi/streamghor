@@ -43,7 +43,7 @@ export function Logo({ small }: { small?: boolean }) {
   );
 }
 
-/** Phones: brand on the left, Servers and Settings one tap away on the right. */
+/** Phones: brand on the left, Live TV, Servers and Settings one tap away on the right. */
 export function MobileHeader() {
   useLang();
   const nav = useNavigate();
@@ -65,6 +65,7 @@ export function MobileHeader() {
         <Logo />
       </button>
       <div className="flex items-center gap-2">
+        {btn('/live', Radio, 'live')}
         {btn('/servers', Server, 'servers', online > 0)}
         {btn('/settings', Settings, 'settings')}
       </div>
