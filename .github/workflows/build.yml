@@ -12,6 +12,8 @@ permissions:
 env:
   APP_VERSION: 0.2.${{ github.run_number }}
   VITE_TMDB_KEY: ${{ secrets.VITE_TMDB_KEY }}
+  # self-update site (GitHub Pages, published by the "update" job on v* tags)
+  VITE_UPDATE_BASE: https://tafarabi.github.io/streamghor
 
 jobs:
   test:
@@ -95,6 +97,26 @@ jobs:
         with:
           files: dl/StreamGhor-*
           generate_release_notes: true
+
+  # A release also goes out as an over-the-air update: installed apps pick it up without a new APK / exe
+  update:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [release]
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with: { name: web, path: apps/web/dist }
+      - name: Build update site
+        run: |
+          NATIVE=$(grep -oP 'versionName "0\.\K\d+' apps/web/android/app/build.gradle)
+          HUB=$(grep -oP 'HUB_LEVEL = \K\d+' apps/hub/src/updater.ts)
+          node scripts/make-update.mjs "$APP_VERSION" "$NATIVE" "$HUB" apps/web/dist site
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - uses: actions/deploy-pages@v4
 
   # Every push to main refreshes one "beta" download page with the newest APK / exe
   beta:

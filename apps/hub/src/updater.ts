@@ -12,8 +12,8 @@ import { homedir } from 'node:os';
 import { dirname, join, normalize, sep } from 'node:path';
 
 export const HUB_LEVEL = 5; // bump when the hub gains features the UI depends on
-// empty = self-updates off (set STREAMGHOR_UPDATE_URL to your own server to turn them on)
-const BASE = process.env.STREAMGHOR_UPDATE_URL || '';
+// GitHub Pages site published by CI on v* tags; STREAMGHOR_UPDATE_URL overrides, "off" disables. Local "dev" builds never update (hub.ts).
+const BASE = process.env.STREAMGHOR_UPDATE_URL === 'off' ? '' : process.env.STREAMGHOR_UPDATE_URL || 'https://tafarabi.github.io/streamghor';
 const DATA = process.env.LOCALAPPDATA ? join(process.env.LOCALAPPDATA, 'StreamGhor') : join(homedir(), '.streamghor');
 const ROOT = join(DATA, 'web');
 

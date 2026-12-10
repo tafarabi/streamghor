@@ -67,7 +67,7 @@ StreamGhor talks to no external backend by default. Set these at build time to u
 
 | Variable | Purpose | Default |
 |---|---|---|
-| `VITE_UPDATE_BASE` | Your self-update server (serves `app/version.json` + `app/bundle.zip`). | empty, self-updates off |
+| `VITE_UPDATE_BASE` | Self-update server (serves `app/version.json` + `app/bundle.zip`). CI sets it to GitHub Pages and publishes an update on every `v*` tag (`scripts/make-update.mjs`). | empty locally, self-updates off |
 | `VITE_DIRECTORY_URL` | Your community directory (shared server list + Stremio addon). | empty, local scan only |
 
 Example: `VITE_DIRECTORY_URL=https://your-directory.example.com npm run build -w apps/web`
