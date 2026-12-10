@@ -137,7 +137,11 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: dl/StreamGhor-*
-          generate_release_notes: true
+          # no generate_release_notes: GitHub's notes API kept answering 500 and blocked v0.3.3
+          body: |
+            StreamGhor ${{ github.ref_name }}
+            Android phone / Android TV: StreamGhor-Android.apk · Windows: StreamGhor-Windows.exe · Mac / Linux: StreamGhor-Mac, StreamGhor-Linux · Samsung TV: StreamGhor-Samsung.wgt · LG TV: StreamGhor-LG.ipk
+            Changes: https://github.com/${{ github.repository }}/commits/${{ github.ref_name }}
 
   # A release also goes out as an over-the-air update: installed apps pick it up without a new APK / exe
   update:
