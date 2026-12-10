@@ -9,6 +9,12 @@ on:
 permissions:
   contents: write
 
+# A release pushes the commit to main and a v* tag: build it once. The tag run cancels the main run
+# of the same commit; a main run that comes after the tag waits, then the gate job skips it.
+concurrency:
+  group: build-${{ github.sha }}
+  cancel-in-progress: ${{ startsWith(github.ref, 'refs/tags/v') }}
+
 env:
   # test builds from main; tagged releases override it with the tag (must stay above 0.2.x so installed apps update)
   APP_VERSION: 0.2.${{ github.run_number }}
@@ -17,7 +23,20 @@ env:
   VITE_UPDATE_BASE: https://tafarabi.github.io/streamghor
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      tagged: ${{ steps.t.outputs.tagged }}
+    steps:
+      - id: t
+        run: |
+          if [[ "$GITHUB_REF" != refs/tags/* ]] && git ls-remote --tags "https://github.com/$GITHUB_REPOSITORY" 'refs/tags/v*' | grep -q "^$GITHUB_SHA"; then
+            echo "tagged=true" >> "$GITHUB_OUTPUT"; echo "::notice::this commit is a release, its tag run builds it"
+          fi
+
   test:
+    needs: gate
+    if: needs.gate.outputs.tagged != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -34,6 +53,8 @@ jobs:
         with: { name: web, path: apps/web/dist }
 
   android:
+    needs: gate
+    if: needs.gate.outputs.tagged != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -71,6 +92,8 @@ jobs:
         with: { name: android, path: StreamGhor-Android.apk }
 
   hub:
+    needs: gate
+    if: needs.gate.outputs.tagged != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
