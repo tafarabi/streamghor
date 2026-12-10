@@ -38,6 +38,7 @@ jobs:
     needs: gate
     if: needs.gate.outputs.tagged != 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - name: Release builds use the tag as the version (v0.3.0 -> 0.3.0)
@@ -56,6 +57,7 @@ jobs:
     needs: gate
     if: needs.gate.outputs.tagged != 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - name: Release builds use the tag as the version (v0.3.0 -> 0.3.0)
@@ -95,6 +97,7 @@ jobs:
     needs: gate
     if: needs.gate.outputs.tagged != 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - name: Release builds use the tag as the version (v0.3.0 -> 0.3.0)
@@ -104,7 +107,14 @@ jobs:
         with: { node-version: 20, cache: npm }
       - run: npm ci
       - run: npm run build -w apps/web
+      # pkg downloads a Node runtime per OS on every run; keep them, and never let a stalled download hang the build
+      - uses: actions/cache@v4
+        with:
+          path: ~/.pkg-cache
+          key: pkg-${{ hashFiles('package-lock.json') }}
+          restore-keys: pkg-
       - run: npm run exe -w apps/hub
+        timeout-minutes: 8
       - run: |
           mkdir out
           ls apps/hub/release
