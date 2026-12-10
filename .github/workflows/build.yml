@@ -10,6 +10,7 @@ permissions:
   contents: write
 
 env:
+  # test builds from main; tagged releases override it with the tag (must stay above 0.2.x so installed apps update)
   APP_VERSION: 0.2.${{ github.run_number }}
   VITE_TMDB_KEY: ${{ secrets.VITE_TMDB_KEY }}
   # self-update site (GitHub Pages, published by the "update" job on v* tags)
@@ -20,6 +21,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Release builds use the tag as the version (v0.3.0 -> 0.3.0)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: echo "APP_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v5
         with: { node-version: 20, cache: npm }
       - run: npm ci
@@ -34,6 +38,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Release builds use the tag as the version (v0.3.0 -> 0.3.0)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: echo "APP_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v5
         with: { node-version: 20, cache: npm }
       - uses: actions/setup-java@v5
@@ -69,6 +76,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Release builds use the tag as the version (v0.3.0 -> 0.3.0)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: echo "APP_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v5
         with: { node-version: 20, cache: npm }
       - run: npm ci
@@ -107,6 +117,9 @@ jobs:
     environment: { name: github-pages }
     steps:
       - uses: actions/checkout@v5
+      - name: Release builds use the tag as the version (v0.3.0 -> 0.3.0)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: echo "APP_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v4
         with: { name: web, path: apps/web/dist }
       - name: Build update site
