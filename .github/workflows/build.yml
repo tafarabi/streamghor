@@ -34,7 +34,6 @@ jobs:
         with: { name: web, path: apps/web/dist }
 
   android:
-    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -44,7 +43,7 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 20, cache: npm }
       - uses: actions/setup-java@v5
-        with: { distribution: temurin, java-version: 17 }
+        with: { distribution: temurin, java-version: 17, cache: gradle, cache-dependency-path: 'apps/web/android/**/*.gradle*' }
       - run: npm ci
       - run: npm run build -w apps/web
       - run: node scripts/android-setup.mjs
@@ -72,7 +71,6 @@ jobs:
         with: { name: android, path: StreamGhor-Android.apk }
 
   hub:
-    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -98,7 +96,7 @@ jobs:
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [android, hub]
+    needs: [test, android, hub]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -111,7 +109,7 @@ jobs:
   # A release also goes out as an over-the-air update: installed apps pick it up without a new APK / exe
   update:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [release]
+    needs: [test, android, hub]
     runs-on: ubuntu-latest
     permissions: { pages: write, id-token: write }
     environment: { name: github-pages }
@@ -134,7 +132,7 @@ jobs:
   # Every push to main refreshes one "beta" download page with the newest APK / exe
   beta:
     if: github.ref == 'refs/heads/main'
-    needs: [android, hub]
+    needs: [test, android, hub]
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
