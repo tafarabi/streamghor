@@ -1,6 +1,6 @@
 import type { Title } from '@janala/core';
 import { Info, Laptop, Play, Plus, Star } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Row } from '../components/Row';
 import { BackdropMotion } from '../components/BackdropMotion';
@@ -16,7 +16,9 @@ function Hero({ titles }: { titles: Title[] }) {
   const [i, setI] = useState(0);
   const [hold, setHold] = useState(false);
   // while a trailer is playing the banner waits (rotates after ~40 s instead of 9 s)
-  const [moving, setMoving] = useState(false);
+  const [playing, setMoving] = useState(false);
+  // phones keep the 9 s pace even with a trailer playing: waiting 40 s there looked like the banner never moved
+  const moving = playing && (isTV() || !matchMedia('(hover: none)').matches);
   const title = titles[i % titles.length];
   // rotate every 9 s; pause while the remote/mouse is on the hero so "Play" never changes under you
   useEffect(() => {
@@ -24,6 +26,7 @@ function Hero({ titles }: { titles: Title[] }) {
     const t = setInterval(() => document.visibilityState === 'visible' && setI((x) => (x + 1) % titles.length), moving ? 40000 : 9000);
     return () => clearInterval(t);
   }, [titles.length, hold, moving, i]);
+  const touch = useRef<{ x: number; y: number } | null>(null);
   if (!title) return null;
   const m = title.meta;
   const go = () => nav('/title/' + encodeURIComponent(title.key));
@@ -35,6 +38,16 @@ function Hero({ titles }: { titles: Title[] }) {
       onPointerLeave={(e) => e.pointerType === 'mouse' && setHold(false)}
       onFocusCapture={() => isTV() && setHold(true)}
       onBlurCapture={() => isTV() && setHold(false)}
+      onTouchStart={(e) => (touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
+      onTouchEnd={(e) => {
+        const s = touch.current;
+        touch.current = null;
+        if (!s || titles.length < 2) return;
+        const dx = e.changedTouches[0].clientX - s.x;
+        const dy = e.changedTouches[0].clientY - s.y;
+        // a sideways swipe, not a page scroll
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) setI((x) => (x + (dx < 0 ? 1 : titles.length - 1)) % titles.length);
+      }}
     >
       <div key={title.key} className="absolute inset-0 animate-fadeIn">
         <BackdropMotion title={title} delay={3500} onPlaying={setMoving} />
