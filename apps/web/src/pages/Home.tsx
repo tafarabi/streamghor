@@ -8,6 +8,7 @@ import { Poster } from '../components/TitleCard';
 import { Button, Empty, Zone } from '../components/ui';
 import { canBrowseServers } from '../lib/http';
 import { t, useLang } from '../lib/i18n';
+import { isTV } from '../lib/platform';
 import { useStore } from '../lib/store';
 
 function Hero({ titles }: { titles: Title[] }) {
@@ -29,10 +30,11 @@ function Hero({ titles }: { titles: Title[] }) {
   return (
     <div
       className="relative mx-4 mt-1 h-[56vh] min-h-[23rem] overflow-hidden rounded-[1.75rem] ring-1 ring-white/10 [contain:paint] md:mx-0 md:mt-0 md:h-[82vh] md:w-full md:rounded-none md:ring-0"
-      onMouseEnter={() => setHold(true)}
-      onMouseLeave={() => setHold(false)}
-      onFocusCapture={() => setHold(true)}
-      onBlurCapture={() => setHold(false)}
+      // only a real mouse or the TV remote pauses it: on phones Play keeps focus and a tap fakes a mouseenter, so it never rotated
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setHold(true)}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && setHold(false)}
+      onFocusCapture={() => isTV() && setHold(true)}
+      onBlurCapture={() => isTV() && setHold(false)}
     >
       <div key={title.key} className="absolute inset-0 animate-fadeIn">
         <BackdropMotion title={title} delay={3500} onPlaying={setMoving} />

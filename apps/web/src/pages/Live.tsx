@@ -21,6 +21,15 @@ function ChannelLogo({ c }: { c: Channel }) {
 /** "Jamuna TV HD", "JAMUNA TV" … → one key (Bangla letters kept, so Bangla-named channels don't all collapse into one) */
 const keyOf = (c: Channel) => c.name.toLowerCase().replace(/[^a-z0-9ঀ-৿]/g, '') || `${c.serverId}|${c.id}`;
 
+const COUNTRIES = ['Bangladesh', 'India'];
+/** iptv-org ids end in the country ("ATNBangla.bd@SD"); BDIX panels only have a category, so guess from that */
+function countryOf(c: Channel): string | undefined {
+  const cc = /\.(bd|in)(@|$)/i.exec(c.id)?.[1]?.toLowerCase();
+  if (cc) return cc === 'bd' ? 'Bangladesh' : 'India';
+  if (/bangla|bangladesh|বাংলা/i.test(c.category ?? '')) return 'Bangladesh';
+  if (/hindi|india|kolkata|tamil|telugu/i.test(c.category ?? '')) return 'India';
+}
+
 export function Live() {
   useLang();
   const nav = useNavigate();
@@ -123,8 +132,11 @@ export function Live() {
     return g;
   }, [all, rank]);
   const channels = useMemo(() => [...groups.values()].map((l) => l[0]), [groups]);
-  const cats = useMemo(() => ['all', ...new Set(channels.map((c) => c.category).filter(Boolean) as string[])], [channels]);
-  const list = cat === 'all' ? channels : channels.filter((c) => c.category === cat);
+  const cats = useMemo(
+    () => ['all', ...COUNTRIES.filter((k) => channels.some((c) => countryOf(c) === k)), ...new Set(channels.map((c) => c.category).filter((x): x is string => !!x && !COUNTRIES.includes(x)))],
+    [channels],
+  );
+  const list = cat === 'all' ? channels : COUNTRIES.includes(cat) ? channels.filter((c) => countryOf(c) === cat) : channels.filter((c) => c.category === cat);
 
   const tune = async (c: Channel, alt = 0, again = false) => {
     const key = keyOf(c);
