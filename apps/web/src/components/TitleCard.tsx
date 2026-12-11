@@ -1,4 +1,4 @@
-import type { Title } from '@janala/core';
+import type { Title } from '@streamghor/core';
 import { Star } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -64,7 +64,7 @@ export function TitleCard({ title, wide = false, fluid = false, index = 0, focus
       focusKey={focusKey}
       onPress={() => {
         try {
-          sessionStorage.setItem('janala:last-title', title.key);
+          sessionStorage.setItem('streamghor:last-title', title.key);
         } catch {
           /* no storage */
         }

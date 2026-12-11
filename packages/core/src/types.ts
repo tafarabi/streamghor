@@ -1,4 +1,4 @@
-/** Kinds of servers Janala understands. See docs/server-research.md */
+/** Kinds of servers StreamGhor understands. See docs/server-research.md */
 export type ServerKind =
   | 'h5ai'       // h5ai directory listing (DhakaFlix, Discovery CDS)
   | 'autoindex'  // plain Apache / nginx / lighttpd "Index of /"

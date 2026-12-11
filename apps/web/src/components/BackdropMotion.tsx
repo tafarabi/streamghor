@@ -3,7 +3,7 @@
  * official trailer (YouTube, muted) or, when there's no trailer, a silent clip from the movie
  * itself straight from the BDIX server (fast, no internet data). 🔊 to hear it.
  */
-import type { MediaFile, Title } from '@janala/core';
+import type { MediaFile, Title } from '@streamghor/core';
 import { Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useSyncExternalStore } from 'react';

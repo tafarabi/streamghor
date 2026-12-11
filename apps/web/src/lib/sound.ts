@@ -1,5 +1,5 @@
 /**
- * Janala's signature intro sound ("cinematic"): a whoosh as the shutters open,
+ * StreamGhor's signature intro sound ("cinematic"): a whoosh as the logo appears,
  * a warm pad, a deep boom and a light sparkle as the play button appears.
  * Original audio made by scripts/make-intro-sounds.py — no third-party samples.
  * The file is ~40 KB, decoded once and played through Web Audio so the

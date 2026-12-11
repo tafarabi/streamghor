@@ -27,7 +27,7 @@ import java.util.List;
  * The screen itself (controls, gestures, menus) is {@link PlayerUi}.
  * If VLC can't open a file at all, it hands over to the ExoPlayer activity (same result goes back to the app).
  */
-public class JanalaVlcActivity extends Activity implements PlayerUi.Engine, PlayerUi.Host {
+public class StreamGhorVlcActivity extends Activity implements PlayerUi.Engine, PlayerUi.Host {
     private LibVLC vlc;
     private MediaPlayer mp;
     private PlayerUi pui;
@@ -213,7 +213,7 @@ public class JanalaVlcActivity extends Activity implements PlayerUi.Engine, Play
     private void handOver() {
         if (handedOver) return;
         handedOver = true;
-        Intent i = new Intent(this, JanalaPlayerActivity.class);
+        Intent i = new Intent(this, StreamGhorPlayerActivity.class);
         i.putExtras(getIntent());
         i.addFlags(Intent.FLAG_ACTIVITY_FORWARD_RESULT);
         startActivity(i);

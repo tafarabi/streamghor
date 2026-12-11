@@ -1,4 +1,4 @@
-import type { MediaFile } from '@janala/core';
+import type { MediaFile } from '@streamghor/core';
 import { AlertTriangle, ArrowLeft, Captions, Check, ExternalLink, Maximize, Minimize, Pause, Play, RotateCcw, RotateCw, Shuffle } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -251,15 +251,15 @@ export function Player() {
     if (pb.file.format === 'web') {
       openExternal(pb.file.url, pb.title).then(() => nav(-1));
     } else if (isAndroid() && settings.get().nativePlayer !== false) {
-      // Android phone / TV: Janala's own ExoPlayer — plays MKV/HEVC and switches embedded audio & subtitles
+      // Android phone / TV: StreamGhor's own ExoPlayer — plays MKV/HEVC and switches embedded audio & subtitles
       setNative(true);
       const withOnline = pb.imdbId ? Promise.race([onlineSubs(pb.imdbId, pb.type ?? 'movie', pb.season, pb.episode), new Promise<OnlineSub[]>((ok) => setTimeout(() => ok([]), 4000))]) : Promise.resolve([] as OnlineSub[]);
       const run = (p: Playback, extra: OnlineSub[], from: number, engine = settings.get().playerEngine): Promise<void> =>
         playNative({ url: p.file.url, title: p.label || p.title, startSec: from, engine, subs: [...(p.file.subs ?? []), ...extra], hasNext: !!p.next?.(), lang: settings.get().lang }).then((r) => {
           if (!r) return setNative(false); // plugin missing (old APK) → web player
           if (r.reason === 'missing') {
-            // the chosen player app isn't on this device → Janala's own player this time
-            toast(t2('MX Player / VLC is not installed, playing in StreamGhor', 'MX Player / VLC ইনস্টল করা নেই, স্ট্রিমঘরের প্লেয়ারে চলছে'), 'err');
+            // the chosen player app isn't on this device → StreamGhor's own player this time
+            toast(t2('MX Player / VLC is not installed, playing in StreamGhor', 'MX Player / VLC ইনস্টল করা নেই, StreamGhor-এর প্লেয়ারে চলছে'), 'err');
             return run(p, extra, from, 'vlc');
           }
           if (r.position > 3) saveProgress(p.progressKey, { pos: r.position, dur: r.duration, at: Date.now(), label: p.label }, true);

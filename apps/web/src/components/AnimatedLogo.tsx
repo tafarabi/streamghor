@@ -44,9 +44,11 @@ export function Splash({ leaving }: { leaving?: boolean }) {
     <div className={`fixed inset-0 z-[100] grid place-items-center bg-ink-950 transition-opacity duration-500 ${leaving ? 'pointer-events-none opacity-0' : 'opacity-100'}`}>
       <div className="flex flex-col items-center gap-6">
         <AnimatedLogo size={176} />
-        <div className="jl-word text-center">
-          <div className="font-bn text-5xl font-bold leading-none">স্ট্রিমঘর</div>
-          <div className="mt-2 text-xs font-semibold tracking-[.4em] text-brand">STREAMGHOR</div>
+        <div className="sg-word text-center">
+          <div className="text-5xl font-extrabold leading-none tracking-tight">
+            Stream<span className="text-brand">Ghor</span>
+          </div>
+          <div className="mt-3 text-xs font-semibold tracking-[.4em] text-white/55">MOVIES · SERIES · LIVE TV</div>
         </div>
       </div>
     </div>

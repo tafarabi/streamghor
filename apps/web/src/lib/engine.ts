@@ -22,7 +22,7 @@ import {
   type RawItem,
   type ServerEntry,
   type Title,
-} from '@janala/core';
+} from '@streamghor/core';
 import { db } from './db';
 import { directory } from './directory';
 import { settings } from './settings';
@@ -327,7 +327,7 @@ let discovering = false;
 export async function discover(force = false) {
   if (discovering) return;
   // QA / dev runs against mock servers: don't probe the real internet unless asked
-  if (!force && localStorage.getItem('janala:dev') === '1') return;
+  if (!force && localStorage.getItem('streamghor:dev') === '1') return;
   const last = (await db.get<number>('discoveredAt')) ?? 0;
   // an app update that brings new known servers checks again right away, not after 3 days
   const knownCount = (await knownServers()).length;

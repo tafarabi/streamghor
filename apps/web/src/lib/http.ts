@@ -1,6 +1,6 @@
 /** Picks the HTTP client that can read BDIX servers on this platform. */
 import { CapacitorHttp } from '@capacitor/core';
-import { fetchClient, MAX_BODY, type HttpClient, type HttpResponse } from '@janala/core';
+import { fetchClient, MAX_BODY, type HttpClient, type HttpResponse } from '@streamghor/core';
 import { platform } from './platform';
 import { settings } from './settings';
 

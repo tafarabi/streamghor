@@ -1,4 +1,4 @@
-package net.janala.app;
+package net.streamghor.app;
 
 import android.app.Notification;
 import android.app.NotificationChannel;

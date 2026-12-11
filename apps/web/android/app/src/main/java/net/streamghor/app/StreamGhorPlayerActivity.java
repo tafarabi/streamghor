@@ -39,7 +39,7 @@ import java.util.List;
  * The screen itself (controls, gestures, menus) is {@link PlayerUi}.
  */
 @OptIn(markerClass = UnstableApi.class)
-public class JanalaPlayerActivity extends Activity implements PlayerUi.Engine, PlayerUi.Host {
+public class StreamGhorPlayerActivity extends Activity implements PlayerUi.Engine, PlayerUi.Host {
     private ExoPlayer player;
     private PlayerView view;
     private PlayerUi pui;

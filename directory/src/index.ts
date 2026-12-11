@@ -1,5 +1,5 @@
 /**
- * Janala community directory — a tiny, free Cloudflare Worker + D1 database.
+ * StreamGhor community directory — a tiny, free Cloudflare Worker + D1 database.
  *
  * It only stores PUBLIC server addresses (never sessions/passwords) plus anonymous
  * "works on ISP X" statistics. The cloud can't reach BDIX servers itself, so every
@@ -341,7 +341,7 @@ async function setPair(req: Request, env: Env, code: string) {
 function pairPage(code: string, msg = '') {
   const ok = msg === 'ok';
   const html = `<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Janala — Add server to TV</title><style>
+<title>StreamGhor — Add server to TV</title><style>
 body{margin:0;font-family:system-ui,'Hind Siliguri',sans-serif;background:#0b0b10;color:#f5f5f7;display:grid;place-items:center;min-height:100vh}
 main{width:min(92vw,420px);background:#16161d;border:1px solid #2a2a35;border-radius:20px;padding:28px}
 h1{font-size:22px;margin:0 0 6px}p{color:#a1a1aa;margin:0 0 18px;line-height:1.6}
@@ -458,7 +458,7 @@ async function admin(req: Request, env: Env, path: string) {
 }
 
 // ── Nationwide Stremio addon ───────────────────────────────────────────────────────────────
-// A server's catalog is the same for everyone; only who can reach it differs. Janala PC apps
+// A server's catalog is the same for everyone; only who can reach it differs. StreamGhor PC apps
 // anywhere upload what each server has (newest titles + playable links). A Stremio user on any
 // ISP gets every server's titles, minus servers known not to work from their ISP (reach table).
 interface UpTitle {
@@ -670,7 +670,7 @@ const rowToTitle = (r: TitleRow): Title => ({
 // servers that are known NOT to work from this ISP (tried, never succeeded)
 const BLOCKED = `SELECT server_id FROM reach WHERE asn = ?1 AND ok = 0 AND fail > 0`;
 
-/** tt1234567[:s:e] → Janala title key: by stored IMDb id, else by Cinemeta's name + year */
+/** tt1234567[:s:e] → StreamGhor title key: by stored IMDb id, else by Cinemeta's name + year */
 async function imdbToKey(env: Env, id: string, type: string): Promise<{ key: string; season?: number; episode?: number } | null> {
   const m = /^(tt\d+)(?::(\d+):(\d+))?$/.exec(id);
   if (!m) return null;
@@ -710,7 +710,7 @@ const TV_MATCH: Record<string, string[]> = {
 async function liveTv(env: Env, asn: number, resource: string, id: string, rawExtra: string | undefined, headers: Record<string, string>, origin: string) {
   const ok = `c.server_id NOT IN (${BLOCKED})`;
   const toMeta = (r: { slug: string; name: string; logo: string | null; grp: string | null }) => ({
-    id: 'janalatv:' + r.slug,
+    id: 'streamghortv:' + r.slug,
     type: 'tv',
     name: r.name,
     poster: r.logo ?? `${origin}/v1/tvposter/${encodeURIComponent(r.name)}.svg`,
@@ -718,7 +718,7 @@ async function liveTv(env: Env, asn: number, resource: string, id: string, rawEx
     background: `${origin}/v1/tvposter/${encodeURIComponent(r.name)}.svg`,
     posterShape: 'square',
     genres: r.grp ? [r.grp] : undefined,
-    description: 'BDIX live TV · জানালা',
+    description: 'BDIX live TV · StreamGhor',
   });
   if (resource === 'catalog') {
     const extra = parseExtra(rawExtra);
@@ -745,7 +745,7 @@ async function liveTv(env: Env, asn: number, resource: string, id: string, rawEx
       .all<{ slug: string; name: string; logo: string | null; grp: string | null }>();
     return json({ metas: (rows.results ?? []).map(toMeta) }, 200, headers);
   }
-  const slug = id.startsWith('janalatv:') ? id.slice(9) : '';
+  const slug = id.startsWith('streamghortv:') ? id.slice(9) : '';
   if (!slug) return json(resource === 'meta' ? { meta: null } : { streams: [] });
   const rows = await env.DB.prepare(
     `SELECT c.slug, c.name, c.logo, c.grp, c.url, s.name AS server, COALESCE(r.ok, 0) AS rok FROM addon_channels c
@@ -757,7 +757,7 @@ async function liveTv(env: Env, asn: number, resource: string, id: string, rawEx
   const list = rows.results ?? [];
   if (!list.length) return json(resource === 'meta' ? { meta: null } : { streams: [] });
   if (resource === 'meta') return json({ meta: toMeta(list[0]) }, 200, headers);
-  return json({ streams: list.map((r) => ({ name: 'জানালা\nLIVE', title: `${r.server}\n${r.name}`, url: r.url, behaviorHints: { notWebReady: true } })) }, 200, headers);
+  return json({ streams: list.map((r) => ({ name: 'StreamGhor\nLIVE', title: `${r.server}\n${r.name}`, url: r.url, behaviorHints: { notWebReady: true } })) }, 200, headers);
 }
 
 /** A tidy square tile for channels without a logo: name on a colour picked from the name */
@@ -779,46 +779,46 @@ function tvPoster(name: string) {
   const y0 = 256 - ((shown.length - 1) * size * 1.15) / 2;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue},70%,32%)"/><stop offset="1" stop-color="hsl(${(hue + 40) % 360},70%,14%)"/></linearGradient></defs><rect width="512" height="512" rx="64" fill="url(#g)"/><circle cx="440" cy="72" r="14" fill="#e50914"/><text x="402" y="80" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="end">LIVE</text>${shown
     .map((l, i) => `<text x="256" y="${y0 + i * size * 1.15}" font-family="Arial,'Noto Sans Bengali',sans-serif" font-size="${size}" font-weight="800" fill="#fff" text-anchor="middle" dominant-baseline="middle">${l}</text>`)
-    .join('')}<text x="256" y="470" font-family="Arial,sans-serif" font-size="22" fill="rgba(255,255,255,.6)" text-anchor="middle">জানালা · BDIX</text></svg>`;
+    .join('')}<text x="256" y="470" font-family="Arial,sans-serif" font-size="22" fill="rgba(255,255,255,.6)" text-anchor="middle">StreamGhor · BDIX</text></svg>`;
   return new Response(svg, { headers: { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'public, max-age=604800', 'Access-Control-Allow-Origin': '*' } });
 }
 
 async function stremioOnline(req: Request, env: Env, path: string) {
   const { asn } = cf(req);
   const man0 = manifest({
-    id: 'net.janala.bdix',
+    id: 'net.streamghor.bdix',
     version: '1.3.0',
-    name: 'জানালা · BDIX',
-    description: 'বাংলাদেশের BDIX FTP সার্ভারের নতুন মুভি ও সিরিজ — আপনার ISP-তে যেগুলো চলে। Movies & series from Bangladesh BDIX FTP servers that work on your ISP. Shared by Janala users.',
-    logo: 'https://janala.janala-bd.workers.dev/icon.svg',
+    name: 'StreamGhor · BDIX',
+    description: 'বাংলাদেশের BDIX FTP সার্ভারের নতুন মুভি ও সিরিজ — আপনার ISP-তে যেগুলো চলে। Movies & series from Bangladesh BDIX FTP servers that work on your ISP. Shared by StreamGhor users.',
+    logo: 'https://tafarabi.github.io/streamghor/app/icon.svg',
   });
-  // streams also for IMDb ids (tt…): Janala links show up on any movie/series page in Stremio
+  // streams also for IMDb ids (tt…): StreamGhor links show up on any movie/series page in Stremio
   const man = {
     ...man0,
-    // proves to stremio-addons.net that this addon's listing belongs to the Janala developer (public, not a secret)
+    // proves to stremio-addons.net that this addon's listing belongs to the StreamGhor developer (public, not a secret)
     stremioAddonsConfig: {
       issuer: 'https://stremio-addons.net',
       signature:
         'eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..Rsu8zWa90zykSUEahGk6uw.n91YsP92dVWFey3gYIAbR9W3_0htvQoqVcSj--w6_WD_gBlk5HYOWXWikR-NgGt4G0OAR9bU_LnfhTLVPNaqShoVxo6XPeeqbyDLs3YtZZ6B7dztsR-nSr0ZDToOCSHh.4EFkhvchpPb31nS6LrmNKw',
     },
     types: ['movie', 'series', 'tv'],
-    idPrefixes: ['janala:', 'janalatv:', 'tt'],
+    idPrefixes: ['streamghor:', 'streamghortv:', 'tt'],
     resources: [
       'catalog',
-      { name: 'meta', types: ['movie', 'series', 'tv'], idPrefixes: ['janala:', 'janalatv:'] },
-      { name: 'stream', types: ['movie', 'series', 'tv'], idPrefixes: ['janala:', 'janalatv:', 'tt'] },
+      { name: 'meta', types: ['movie', 'series', 'tv'], idPrefixes: ['streamghor:', 'streamghortv:'] },
+      { name: 'stream', types: ['movie', 'series', 'tv'], idPrefixes: ['streamghor:', 'streamghortv:', 'tt'] },
     ],
     catalogs: [
-      { type: 'tv', id: 'janala-tv', name: 'জানালা · লাইভ টিভি', extra: [{ name: 'search', isRequired: false }, { name: 'genre', isRequired: false, options: TV_GROUPS }, { name: 'skip', isRequired: false }] },
+      { type: 'tv', id: 'streamghor-tv', name: 'StreamGhor · লাইভ টিভি', extra: [{ name: 'search', isRequired: false }, { name: 'genre', isRequired: false, options: TV_GROUPS }, { name: 'skip', isRequired: false }] },
       ...man0.catalogs,
     ],
   };
   const headers = { 'Cache-Control': 'private, max-age=300' };
   if (path === '/manifest.json') {
-    // the live TV catalog only appears once Janala users have shared some channels
+    // the live TV catalog only appears once StreamGhor users have shared some channels
     const hasTv = await env.DB.prepare('SELECT 1 FROM addon_channels LIMIT 1').first().catch(() => null);
     const out = hasTv
-      ? { ...man, description: 'বাংলাদেশের BDIX সার্ভারের নতুন মুভি, সিরিজ ও লাইভ টিভি — আপনার ISP-তে যেগুলো চলে। Movies, series & live TV from Bangladesh BDIX servers that work on your ISP. Shared by Janala users.' }
+      ? { ...man, description: 'বাংলাদেশের BDIX সার্ভারের নতুন মুভি, সিরিজ ও লাইভ টিভি — আপনার ISP-তে যেগুলো চলে। Movies, series & live TV from Bangladesh BDIX servers that work on your ISP. Shared by StreamGhor users.' }
       : { ...man, catalogs: man.catalogs.filter((c) => c.type !== 'tv') };
     return json(out, 200, { 'Cache-Control': 'public, max-age=300' });
   }
@@ -841,7 +841,7 @@ async function stremioOnline(req: Request, env: Env, path: string) {
       args.push(`%${extra.search.trim().slice(0, 60)}%`);
       where.push(`t.title LIKE ?${args.length}`);
     }
-    const order = id === 'janala-trending' ? 't.hits DESC, t.added DESC' : 't.added DESC';
+    const order = id === 'streamghor-trending' ? 't.hits DESC, t.added DESC' : 't.added DESC';
     args.push(skip);
     const rows = await env.DB.prepare(`SELECT t.* FROM addon_titles t WHERE ${where.join(' AND ')} ORDER BY ${order} LIMIT 100 OFFSET ?${args.length}`)
       .bind(...args)
@@ -888,7 +888,7 @@ export default {
     const p = url.pathname.replace(/\/+$/, '') || '/';
     try {
       await ensureSchema(env);
-      if (p === '/' ) return json({ name: 'Janala directory', docs: 'https://github.com/shamim0183/janala' });
+      if (p === '/' ) return json({ name: 'StreamGhor directory', docs: 'https://github.com/tafarabi/streamghor' });
       if (p === '/v1/whoami' && req.method === 'GET') return json(cf(req), 200, { 'Cache-Control': 'private, max-age=600' });
       if (p === '/v1/servers' && req.method === 'GET') return await listServers(env);
       if (p === '/v1/servers' && req.method === 'POST') return await addServer(req, env);

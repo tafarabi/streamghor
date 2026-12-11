@@ -108,7 +108,7 @@ function h5aiServer(req, res, body) {
   // optional: MOCK_VIDEO=/path/to/sample.mp4 makes every .mp4 in the tree playable (range requests supported)
   if (/\.srt$/i.test(path) && node(path) !== undefined) {
     res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
-    return res.end('1\n00:00:01,000 --> 00:00:30,000\nHello from Janala subtitles\n\n2\n00:00:31,000 --> 00:01:00,000\nSecond line\n');
+    return res.end('1\n00:00:01,000 --> 00:00:30,000\nHello from StreamGhor subtitles\n\n2\n00:00:31,000 --> 00:01:00,000\nSecond line\n');
   }
   if (/\.mp4$/i.test(path) && process.env.MOCK_VIDEO && node(path) !== undefined) return sendVideo(req, res, process.env.MOCK_VIDEO);
   const n = node(path);

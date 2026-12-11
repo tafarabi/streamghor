@@ -1,20 +1,22 @@
 // must stay first: old TV engines (Chrome < 66, e.g. 2019 Samsung) have no AbortController, so every
 // server check and timeout would fail. This adds it and makes fetch() honour it.
 import 'abortcontroller-polyfill/dist/polyfill-patch-fetch';
+// then: move data saved under the old storage name before anything reads settings
+import './lib/migrate';
 import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource/noto-sans-bengali/500.css';
 import '@fontsource/noto-sans-bengali/700.css';
 import './styles.css';
 import { init as initSpatial } from '@noriginmedia/norigin-spatial-navigation';
-import { netPolicy } from '@janala/core';
+import { netPolicy } from '@streamghor/core';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { isOldEngine, isTV } from './lib/platform';
 import { sayHello } from './lib/directory';
 
-// developers only: lets the app reach mock servers on 127.0.0.1 (localStorage janala:dev = 1)
+// developers only: lets the app reach mock servers on 127.0.0.1 (localStorage streamghor:dev = 1)
 try {
-  if (import.meta.env.DEV || localStorage.getItem('janala:dev') === '1') netPolicy.allowLoopback = true;
+  if (import.meta.env.DEV || localStorage.getItem('streamghor:dev') === '1') netPolicy.allowLoopback = true;
 } catch {
   /* no storage */
 }

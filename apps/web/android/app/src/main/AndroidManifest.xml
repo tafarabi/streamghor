@@ -42,13 +42,13 @@
 
         </activity>
         <activity
-            android:name=".JanalaVlcActivity"
+            android:name=".StreamGhorVlcActivity"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|uiMode|navigation"
             android:theme="@style/AppTheme.NoActionBar"
             android:screenOrientation="sensorLandscape"
             android:exported="false" />
         <activity
-            android:name=".JanalaPlayerActivity"
+            android:name=".StreamGhorPlayerActivity"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|uiMode|navigation"
             android:theme="@style/AppTheme.NoActionBar"
             android:screenOrientation="sensorLandscape"

@@ -1,4 +1,4 @@
-import type { Title } from '@janala/core';
+import type { Title } from '@streamghor/core';
 import { Info, Laptop, Play, Plus, Star } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Channel, Row, ServerEntry, Title } from '@janala/core';
+import type { Channel, Row, ServerEntry, Title } from '@streamghor/core';
 
 export interface Progress {
   pos: number;

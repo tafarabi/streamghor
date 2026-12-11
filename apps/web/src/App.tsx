@@ -28,7 +28,7 @@ function Shell() {
   const loc = useLocation();
   const toast = useStore((s) => s.toast);
   const ready = useStore((s) => s.ready);
-  // splash: shutters open while the library loads (at least ~1.4 s so the animation finishes)
+  // splash: the logo animates while the library loads (at least ~1.4 s so the animation finishes)
   const [splash, setSplash] = useState<'on' | 'leaving' | 'off'>('on');
   const [minTime, setMinTime] = useState(false);
   useEffect(() => {
@@ -138,7 +138,7 @@ function Shell() {
   );
 }
 
-/** "A new Janala is ready" — reload (PC) or download a new APK / exe when the installed one is too old. */
+/** "A new StreamGhor is ready" — reload (PC) or download a new APK / exe when the installed one is too old. */
 function UpdateBar() {
   useLang();
   const ui = useStore((s) => s.uiUpdateReady);

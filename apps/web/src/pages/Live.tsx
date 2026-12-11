@@ -1,4 +1,4 @@
-import type { Channel } from '@janala/core';
+import type { Channel } from '@streamghor/core';
 import { Maximize2, Minimize2, Radio, VolumeX } from 'lucide-react';
 import { setFocus } from '@noriginmedia/norigin-spatial-navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -38,7 +38,7 @@ export function Live() {
   // opens where you left off: same category, same channel
   const [cat, setCatRaw] = useState(() => {
     try {
-      return localStorage.getItem('janala:live-cat') || 'all';
+      return localStorage.getItem('streamghor:live-cat') || 'all';
     } catch {
       return 'all';
     }
@@ -46,7 +46,7 @@ export function Live() {
   const setCat = (c: string) => {
     setCatRaw(c);
     try {
-      localStorage.setItem('janala:live-cat', c);
+      localStorage.setItem('streamghor:live-cat', c);
     } catch {
       /* no storage */
     }
@@ -150,7 +150,7 @@ export function Live() {
     clearTimeout(bannerTimer.current);
     bannerTimer.current = window.setTimeout(() => setBanner(false), 4000);
     try {
-      localStorage.setItem('janala:live-last', keyOf(pick));
+      localStorage.setItem('streamghor:live-last', keyOf(pick));
     } catch {
       /* no storage */
     }
@@ -173,7 +173,7 @@ export function Live() {
     if (cur || !list[0]) return;
     let last: string | null = null;
     try {
-      last = localStorage.getItem('janala:live-last');
+      last = localStorage.getItem('streamghor:live-last');
     } catch {
       /* no storage */
     }

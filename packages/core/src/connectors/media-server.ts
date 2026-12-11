@@ -9,7 +9,7 @@ import type { Episode, RawItem, ServerEntry } from '../types';
 import { categorize } from '../parse';
 import type { Connector } from './base';
 
-const CLIENT = 'MediaBrowser Client="Janala", Device="Janala", DeviceId="janala", Version="0.1.0"';
+const CLIENT = 'MediaBrowser Client="StreamGhor", Device="StreamGhor", DeviceId="streamghor", Version="0.1.0"';
 
 function apiBase(server: ServerEntry) {
   return origin(server.url) + (server.kind === 'emby' ? 'emby/' : '');

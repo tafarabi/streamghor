@@ -1,4 +1,4 @@
-import { byCategory, freshness } from '@janala/core';
+import { byCategory, freshness } from '@streamghor/core';
 import { setFocus } from '@noriginmedia/norigin-spatial-navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
@@ -56,7 +56,7 @@ export function Browse() {
   useEffect(() => {
     let last: string | null = null;
     try {
-      last = sessionStorage.getItem('janala:last-title');
+      last = sessionStorage.getItem('streamghor:last-title');
     } catch {
       /* no storage */
     }

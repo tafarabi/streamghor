@@ -294,8 +294,8 @@ const nodeHttp: HttpClient = async (req) => {
 const ADDON_MANIFEST = manifest({
   id: 'net.streamghor.local',
   version: '1.0.0',
-  name: 'স্ট্রিমঘর · StreamGhor (এই PC)',
-  description: 'আপনার ISP-র সব BDIX FTP মুভি ও সিরিজ — স্ট্রিমঘর PC অ্যাপ থেকে। All BDIX FTP movies & series your ISP gives you, via the StreamGhor PC app.',
+  name: 'StreamGhor (এই PC)',
+  description: 'আপনার ISP-র সব BDIX FTP মুভি ও সিরিজ — StreamGhor PC অ্যাপ থেকে। All BDIX FTP movies & series your ISP gives you, via the StreamGhor PC app.',
   logo: `http://127.0.0.1:${PORT}/icon.svg`,
 });
 

@@ -3,11 +3,11 @@
  * Cinemeta — the free, public IMDb-based catalogue used by Stremio.
  * Falls back to the community directory (TMDB) when Cinemeta has nothing.
  */
-import { pickMatch, type Meta } from '@janala/core';
+import { pickMatch, type Meta } from '@streamghor/core';
 import { directory } from './directory';
 import { tmdb } from './tmdb';
 
-const CINEMETA = localStorage.getItem('janala:cinemeta') || 'https://v3-cinemeta.strem.io';
+const CINEMETA = localStorage.getItem('streamghor:cinemeta') || 'https://v3-cinemeta.strem.io';
 
 interface CMeta {
   id: string;

@@ -34,9 +34,8 @@ export function Logo({ small }: { small?: boolean }) {
     <div className="flex select-none items-center gap-2.5">
       <img src="./icon.svg" alt="StreamGhor" className="h-9 w-9" />
       {!small && (
-        <span className="flex flex-col leading-none">
-          <span className="font-bn text-[1.25rem] font-bold">স্ট্রিমঘর</span>
-          <span className="mt-1 text-[0.5rem] font-bold tracking-[.38em] text-brand">STREAMGHOR</span>
+        <span className="text-[1.375rem] font-extrabold leading-none tracking-tight">
+          Stream<span className="text-brand">Ghor</span>
         </span>
       )}
     </div>

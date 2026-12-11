@@ -17,7 +17,7 @@ async def main():
             errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
             await pg.goto(BASE)
-            await pg.evaluate(f"localStorage.clear(); indexedDB.deleteDatabase('janala'); localStorage.setItem('janala:settings', JSON.stringify({{directoryUrl:'{DIR}', onboarded:true}})); localStorage.setItem('janala:dev','1')")
+            await pg.evaluate(f"localStorage.clear(); indexedDB.deleteDatabase('streamghor'); localStorage.setItem('streamghor:settings', JSON.stringify({{directoryUrl:'{DIR}', onboarded:true}})); localStorage.setItem('streamghor:dev','1')")
             await pg.reload(); await pg.wait_for_timeout(9000)
             await pg.goto(BASE + '#/search'); await pg.wait_for_timeout(400)
             await pg.fill('input', 'interstellar'); await pg.wait_for_timeout(800)

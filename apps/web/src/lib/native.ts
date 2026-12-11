@@ -24,11 +24,11 @@ export const VOICE_LANGS = [
 export type VoiceLang = (typeof VOICE_LANGS)[number]['code'];
 
 export function voiceLang(): VoiceLang {
-  const saved = localStorage.getItem('janala:voice') as VoiceLang | null;
+  const saved = localStorage.getItem('streamghor:voice') as VoiceLang | null;
   return saved ?? (settings.get().lang === 'en' ? 'en-US' : 'bn-BD');
 }
 export function setVoiceLang(l: VoiceLang) {
-  localStorage.setItem('janala:voice', l);
+  localStorage.setItem('streamghor:voice', l);
 }
 
 /** Listen once in the chosen language (Bangla, English or Hindi); resolves with what was said. */
@@ -69,14 +69,14 @@ interface NativePlayerPlugin {
 }
 const NativePlayer = registerPlugin<NativePlayerPlugin>('NativePlayer');
 
-/** Android: play in Janala's built-in ExoPlayer (all codecs, audio & subtitle tracks). null = not available. */
+/** Android: play in StreamGhor's built-in ExoPlayer (all codecs, audio & subtitle tracks). null = not available. */
 export async function playNative(o: { url: string; title?: string; startSec?: number; engine?: 'vlc' | 'exo' | 'mx' | 'vlcapp' | 'ask'; subs?: { url: string; label: string }[]; hasNext?: boolean; lang?: string }) {
   // a downloaded file can only be opened by the built-in player, whatever the player setting says
   if (!isAndroid() || (settings.get().nativePlayer === false && !o.url.startsWith('file:'))) return null;
   try {
     return await NativePlayer.play(o);
   } catch (e) {
-    // the chosen player app isn't installed → caller falls back to Janala's own player
+    // the chosen player app isn't installed → caller falls back to StreamGhor's own player
     if ((e as { code?: string })?.code === 'missing') return { position: 0, duration: 0, reason: 'missing' };
     return null;
   }

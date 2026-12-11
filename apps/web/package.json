@@ -1,5 +1,5 @@
 {
-  "name": "@janala/web",
+  "name": "@streamghor/web",
   "private": true,
   "license": "AGPL-3.0-only",
   "version": "0.1.0",
@@ -20,7 +20,7 @@
     "@capgo/capacitor-updater": "6.14.0",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "@fontsource/noto-sans-bengali": "^5.3.0",
-    "@janala/core": "*",
+    "@streamghor/core": "*",
     "@noriginmedia/norigin-spatial-navigation": "^2.1.0",
     "abortcontroller-polyfill": "^1.7.8",
     "hls.js": "^1.5.17",

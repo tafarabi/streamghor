@@ -19,7 +19,7 @@ async def main():
 
         # ── A. onboarding ─────────────────────────────────────────────
         await pg.goto(BASE)
-        await pg.evaluate(f"localStorage.clear(); indexedDB.deleteDatabase('janala'); localStorage.setItem('janala:settings', JSON.stringify({{directoryUrl:'{DIR}'}})); localStorage.setItem('janala:dev','1')")
+        await pg.evaluate(f"localStorage.clear(); indexedDB.deleteDatabase('streamghor'); localStorage.setItem('streamghor:settings', JSON.stringify({{directoryUrl:'{DIR}'}})); localStorage.setItem('streamghor:dev','1')")
         await pg.reload(); await pg.wait_for_timeout(800)
         check('A1 onboarding shows language choice', await pg.get_by_text('বাংলা', exact=True).count() > 0)
         await pg.get_by_text('বাংলা', exact=True).first.click()

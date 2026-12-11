@@ -17,7 +17,7 @@ async def main():
         ctx=await b.new_context(viewport={'width':1366,'height':820}); pg=await ctx.new_page()
         errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
         await pg.goto(BASE)
-        await pg.evaluate(f"localStorage.clear(); indexedDB.deleteDatabase('janala'); localStorage.setItem('janala:settings', JSON.stringify({{directoryUrl:'{DIR}', onboarded:true}})); localStorage.setItem('janala:dev','1'); localStorage.setItem('janala:cinemeta','{DIR}'); localStorage.setItem('janala:os','{DIR}')")
+        await pg.evaluate(f"localStorage.clear(); indexedDB.deleteDatabase('streamghor'); localStorage.setItem('streamghor:settings', JSON.stringify({{directoryUrl:'{DIR}', onboarded:true}})); localStorage.setItem('streamghor:dev','1'); localStorage.setItem('streamghor:cinemeta','{DIR}'); localStorage.setItem('streamghor:os','{DIR}')")
         await pg.reload(); await pg.wait_for_timeout(9000)
         await open_and_play(pg)
         body=await pg.inner_text('main')
@@ -33,7 +33,7 @@ async def main():
         check('English switched on automatically', any(l.startswith('English') and l.endswith('showing') for l in labels), labels)
         check('only ONE subtitle visible', sum(l.endswith('showing') for l in labels) == 1, labels)
         cue=await v.evaluate("v=>{const t=[...v.textTracks].find(t=>t.mode==='showing'); return t&&t.cues&&t.cues.length? t.cues[0].text:''}")
-        check('subtitle text loaded', 'Online subtitle eng' in cue or 'Hello from Janala' in cue, cue)
+        check('subtitle text loaded', 'Online subtitle eng' in cue or 'Hello from StreamGhor' in cue, cue)
         # choose Off → remembered next time
         await pg.mouse.move(600,300); await pg.mouse.move(620,320); await pg.wait_for_timeout(300); await pg.locator('button:has(svg.lucide-captions)').click(timeout=5000); await pg.wait_for_timeout(300)
         await pg.locator('button', has_text='বাংলা · Online').click(); await pg.wait_for_timeout(500)

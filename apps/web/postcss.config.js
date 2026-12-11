@@ -12,7 +12,7 @@ import presetEnv from 'postcss-preset-env';
  *    `html.no-flexgap` (set in main.tsx after a quick feature test)
  */
 const oldEngineFixes = () => ({
-  postcssPlugin: 'janala-old-engine-fixes',
+  postcssPlugin: 'streamghor-old-engine-fixes',
   Rule(rule) {
     // input:where([type=button]) → input[type=button]   (only simple, comma-free contents)
     if (rule.selector.includes(':where(')) rule.selector = rule.selector.replace(/:where\(([^(),]*(?:\([^()]*\))?[^(),]*)\)/g, '$1');
@@ -56,7 +56,7 @@ const oldEngineFixes = () => ({
 });
 oldEngineFixes.postcss = true;
 const ratioFallback = () => ({
-  postcssPlugin: 'janala-aspect-ratio-fallback',
+  postcssPlugin: 'streamghor-aspect-ratio-fallback',
   OnceExit(root, { AtRule, Rule }) {
     const extra = [];
     root.walkDecls('aspect-ratio', (decl) => {

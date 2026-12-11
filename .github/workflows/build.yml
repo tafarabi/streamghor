@@ -77,12 +77,13 @@ jobs:
         env:
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
-          if [ -n "$ANDROID_KEYSTORE_B64" ]; then echo "$ANDROID_KEYSTORE_B64" | base64 -d > app/janala.jks; fi
+          if [ -n "$ANDROID_KEYSTORE_B64" ]; then echo "$ANDROID_KEYSTORE_B64" | base64 -d > app/streamghor.jks; fi
           chmod +x gradlew
-          # release build (not debuggable — Play Protect warns far more about debug APKs), same Janala key.
+          # release build (not debuggable — Play Protect warns far more about debug APKs), same StreamGhor key.
           # Without the key secret (a fork) a debug build is the only one that installs.
-          if [ -f app/janala.jks ]; then
+          if [ -f app/streamghor.jks ]; then
             ./gradlew assembleRelease --no-daemon
             cp app/build/outputs/apk/release/app-release.apk $GITHUB_WORKSPACE/StreamGhor-Android.apk
           else

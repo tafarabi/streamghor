@@ -1,10 +1,10 @@
 /**
- * Auto-discovery: Janala ships a list of ~1000 known BDIX FTP / media / live-TV servers
+ * Auto-discovery: StreamGhor ships a list of ~1000 known BDIX FTP / media / live-TV servers
  * (collected from public community lists). On first start — and every few days — it checks
  * which of them answer on the user's current connection and adds the ones it understands.
  * Different ISP ⇒ different servers, all automatic.
  */
-import { probe, type Ctx } from '@janala/core';
+import { probe, type Ctx } from '@streamghor/core';
 import { isOldEngine, platform } from './platform';
 import { settings } from './settings';
 

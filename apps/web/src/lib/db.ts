@@ -1,15 +1,16 @@
 /**
  * Persistence.
  *  • Opened from the PC app (hub): the library lives on the PC (/store/…), so Brave, Edge, the TV
- *    browser and phones on the Wi-Fi all share one Janala. IndexedDB keeps a local copy.
+ *    browser and phones on the Wi-Fi all share one StreamGhor. IndexedDB keeps a local copy.
  *  • Elsewhere: IndexedDB (memory fallback on very old TVs).
  */
 import { createStore, get, set, del } from 'idb-keyval';
+import { migrated } from './migrate';
 
 let store: ReturnType<typeof createStore> | null = null;
 const mem = new Map<string, unknown>();
 try {
-  store = createStore('janala', 'kv');
+  store = createStore('streamghor', 'kv');
 } catch {
   store = null;
 }
@@ -18,6 +19,7 @@ export const onHub = typeof window !== 'undefined' && (window as unknown as { __
 const hubUrl = (key: string) => `/store/${encodeURIComponent(key)}`;
 
 async function local<T>(key: string): Promise<T | undefined> {
+  await migrated;
   if (!store) return mem.get(key) as T | undefined;
   try {
     return (await get(key, store)) as T | undefined;
@@ -29,6 +31,7 @@ async function local<T>(key: string): Promise<T | undefined> {
 async function saveLocal(key: string, value: unknown) {
   mem.set(key, value);
   if (!store) return;
+  await migrated;
   try {
     await set(key, value, store);
   } catch {
@@ -76,6 +79,7 @@ export const db = {
   },
   async del(key: string) {
     mem.delete(key);
+    await migrated;
     if (store) await del(key, store).catch(() => {});
     if (onHub) fetch(hubUrl(key), { method: 'DELETE' }).catch(() => {});
   },

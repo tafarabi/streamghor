@@ -1,11 +1,11 @@
 /**
  * Phone version of the PC's shelf sharing (apps/hub/src/shelf.ts): after a scan, the newest titles of
  * each server are resolved to playable links and sent to the directory, so they show up in the
- * nationwide Janala Stremio addon. Lighter than the PC (fewer titles, 3 at a time, every 6 hours),
+ * nationwide StreamGhor Stremio addon. Lighter than the PC (fewer titles, 3 at a time, every 6 hours),
  * public servers only, only changes are uploaded, and off when "share servers" is off.
  * On a PC with the hub, the hub does this instead.
  */
-import { connectorFor, hasPersonalToken, titleKey, type RawItem, type ServerEntry, type StreamSource, type Title } from '@janala/core';
+import { connectorFor, hasPersonalToken, titleKey, type RawItem, type ServerEntry, type StreamSource, type Title } from '@streamghor/core';
 import { db, onHub } from './db';
 import { httpClient } from './http';
 import { isAndroid } from './platform';
@@ -38,7 +38,7 @@ async function sha1(text: string) {
 let busy = false;
 export async function shareFromPhone(itemsOf: (id: string) => RawItem[]) {
   if (busy || onHub || !isAndroid() || settings.get().shareServers === false || !settings.get().directoryUrl) return;
-  const last = Number(localStorage.getItem('janala:shelf-at') || 0);
+  const last = Number(localStorage.getItem('streamghor:shelf-at') || 0);
   if (Date.now() - last < EVERY) return;
   busy = true;
   const cache = (await db.get<Record<string, Entry>>('shelf-cache')) ?? {};
@@ -107,7 +107,7 @@ export async function shareFromPhone(itemsOf: (id: string) => RawItem[]) {
       }
       await db.set('shelf-cache', cache);
     }
-    localStorage.setItem('janala:shelf-at', String(Date.now()));
+    localStorage.setItem('streamghor:shelf-at', String(Date.now()));
   } catch {
     /* offline — next time */
   } finally {
@@ -119,7 +119,7 @@ export async function shareFromPhone(itemsOf: (id: string) => RawItem[]) {
 let chBusy = false;
 export async function shareChannels() {
   if (chBusy || settings.get().shareServers === false || !settings.get().directoryUrl) return;
-  if (Date.now() - Number(localStorage.getItem('janala:channels-at') || 0) < EVERY) return;
+  if (Date.now() - Number(localStorage.getItem('streamghor:channels-at') || 0) < EVERY) return;
   chBusy = true;
   const base = settings.get().directoryUrl.replace(/\/+$/, '');
   try {
@@ -136,7 +136,7 @@ export async function shareChannels() {
       }).catch(() => null);
       if (r?.ok) sent++;
     }
-    if (sent) localStorage.setItem('janala:channels-at', String(Date.now()));
+    if (sent) localStorage.setItem('streamghor:channels-at', String(Date.now()));
   } finally {
     chBusy = false;
   }

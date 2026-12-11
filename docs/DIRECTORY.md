@@ -5,18 +5,18 @@ The directory is a tiny Cloudflare Worker + D1 (SQLite) database. The free plan 
 ```bash
 cd directory
 npx wrangler login
-npx wrangler d1 create janala            # copy the database_id into wrangler.toml
+npx wrangler d1 create streamghor            # copy the database_id into wrangler.toml
 npm run db:init                            # creates the tables
 npx wrangler secret put TMDB_KEY           # free key: themoviedb.org → Settings → API
 npx wrangler secret put SALT               # any long random text
 npx wrangler secret put ADMIN_TOKEN        # long random text (≥ 24 chars) for moderation
-npm run deploy                             # → https://janala-directory.<you>.workers.dev
+npm run deploy                             # → https://streamghor-directory.<you>.workers.dev
 ```
 
 Then build the app with your URL:
 
 ```bash
-VITE_DIRECTORY_URL=https://janala-directory.<you>.workers.dev npm run build -w apps/web
+VITE_DIRECTORY_URL=https://streamghor-directory.<you>.workers.dev npm run build -w apps/web
 ```
 
 (or add `VITE_DIRECTORY_URL` as a GitHub Actions variable). Users can also change it in **Settings**.

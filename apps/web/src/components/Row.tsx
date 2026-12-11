@@ -1,4 +1,4 @@
-import type { Row as RowT } from '@janala/core';
+import type { Row as RowT } from '@streamghor/core';
 import { ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useLang } from '../lib/i18n';

@@ -5,7 +5,7 @@
  */
 import { httpClient } from './http';
 
-const OS = localStorage.getItem('janala:os') || 'https://opensubtitles-v3.strem.io';
+const OS = localStorage.getItem('streamghor:os') || 'https://opensubtitles-v3.strem.io';
 
 export interface OnlineSub {
   url: string;

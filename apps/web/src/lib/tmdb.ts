@@ -1,11 +1,11 @@
 /**
  * TMDB fallback for covers/details — fills in titles Cinemeta misses (new & regional films,
  * Bangla/Hindi). Needs a free TMDB v3 API key: set VITE_TMDB_KEY at build time, or paste one
- * into Settings (stored as 'janala:tmdb'). No key = this source is simply skipped.
+ * into Settings (stored as 'streamghor:tmdb'). No key = this source is simply skipped.
  */
-import { pickMatch, type Meta } from '@janala/core';
+import { pickMatch, type Meta } from '@streamghor/core';
 
-const KEY = () => localStorage.getItem('janala:tmdb') || (import.meta.env.VITE_TMDB_KEY as string) || '';
+const KEY = () => localStorage.getItem('streamghor:tmdb') || (import.meta.env.VITE_TMDB_KEY as string) || '';
 const IMG = 'https://image.tmdb.org/t/p';
 
 interface TmdbItem {

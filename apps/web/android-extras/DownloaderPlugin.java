@@ -1,4 +1,4 @@
-package net.janala.app;
+package net.streamghor.app;
 
 import android.app.DownloadManager;
 import android.content.Context;

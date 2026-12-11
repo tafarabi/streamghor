@@ -1,11 +1,11 @@
-import { search } from '@janala/core';
+import { search } from '@streamghor/core';
 import { Mic, Radio, Search as SearchIcon, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TitleCard } from '../components/TitleCard';
 import { F, FocusWrap, Zone } from '../components/ui';
 import { toast, useStore } from '../lib/store';
-import { banglaToLatin } from '@janala/core';
+import { banglaToLatin } from '@streamghor/core';
 import { t, useLang } from '../lib/i18n';
 import { isTV } from '../lib/platform';
 import { listen, setVoiceLang, voiceLang, voiceSupported, VOICE_LANGS, type VoiceLang } from '../lib/native';

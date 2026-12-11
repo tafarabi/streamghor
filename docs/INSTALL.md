@@ -38,7 +38,7 @@
 **সবচেয়ে সহজ:** কম্পিউটারে Hub চালান (উপরের ধাপ), তারপর TV-র **Internet / Web Browser** অ্যাপে Hub-এর ঠিকানা লিখুন। চাইলে বুকমার্ক করে রাখুন।
 
 **অ্যাপ হিসেবে ইনস্টল (একটু টেকনিক্যাল):**
-* **Samsung (২০১৮ ও পরের মডেল, Tizen 4+):** ছবিসহ পুরো গাইড: https://janala.janala-bd.workers.dev/tv.html — ওয়েবসাইট বা Releases থেকে `StreamGhor-Samsung.wgt` নিন। ২০১৮-র আগের Samsung টিভিতে চলবে না; সেগুলোতে Android TV বক্স বা টিভির ব্রাউজারে PC-র লিংক ব্যবহার করুন।
+* **Samsung (২০১৮ ও পরের মডেল, Tizen 4+):** Releases থেকে `StreamGhor-Samsung.wgt` নিন। ২০১৮-র আগের Samsung টিভিতে চলবে না; সেগুলোতে Android TV বক্স বা টিভির ব্রাউজারে PC-র লিংক ব্যবহার করুন।
   1. TV-তে Apps খুলে রিমোটে 1 2 3 4 5 চাপুন → Developer Mode On → যে PC/ফোন থেকে বসাবেন তার IP দিন → TV বন্ধ করে আবার চালু করুন।
   2. PC, Android বা iPhone-এ [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) চালান (একই WiFi) → TV বেছে নিন → নিজের ফাইল হিসেবে `StreamGhor-Samsung.wgt` দিন → Install। প্রথমবার Samsung অ্যাকাউন্টে লগইন চাইবে: Apps2Samsung এতে ওই টিভির জন্য একটা certificate বানিয়ে ফাইলটা সাইন করে বসায়, পরের বার আর লগইন লাগে না। Samsung অ্যাকাউন্ট না থাকলে ফ্রিতে খুলে নিন।
   3. ফাইলটা নিজে zip করে বানাবেন না, তাহলে স্প্ল্যাশের পর ফাঁকা স্ক্রিন আসে। নতুন ভার্সনে একই ফাইল আবার Install করলেই আপডেট।

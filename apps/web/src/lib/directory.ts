@@ -1,6 +1,6 @@
 /** Client for the free community directory (Cloudflare Worker). Everything here is best-effort. */
-import type { Meta, ServerEntry, ServerKind } from '@janala/core';
-import { stripSecrets } from '@janala/core';
+import type { Meta, ServerEntry, ServerKind } from '@streamghor/core';
+import { stripSecrets } from '@streamghor/core';
 import { settings } from './settings';
 
 export interface DirServer {
@@ -58,18 +58,18 @@ export const directory = {
   pairUrl: (code: string) => `${base()}/pair/${code}`,
 };
 
-/** Once a day: tells the directory "one device used Janala today" with a random id (nothing else). */
+/** Once a day: tells the directory "one device used StreamGhor today" with a random id (nothing else). */
 export function sayHello() {
   try {
     const day = new Date().toDateString();
-    if (localStorage.getItem('janala:hello-day') === day) return;
-    let dev = localStorage.getItem('janala:dev-id');
+    if (localStorage.getItem('streamghor:hello-day') === day) return;
+    let dev = localStorage.getItem('streamghor:dev-id');
     if (!dev) {
       dev = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('');
-      localStorage.setItem('janala:dev-id', dev);
+      localStorage.setItem('streamghor:dev-id', dev);
     }
     void call('/v1/hello', post({ dev })).then((r) => {
-      if (r) localStorage.setItem('janala:hello-day', day);
+      if (r) localStorage.setItem('streamghor:hello-day', day);
     });
   } catch {
     /* private mode or no storage */

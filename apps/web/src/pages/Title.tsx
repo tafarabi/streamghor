@@ -1,8 +1,8 @@
-import type { Episode, MediaFile } from '@janala/core';
+import type { Episode, MediaFile } from '@streamghor/core';
 import { ArrowLeft, Download, ExternalLink, Film, Play, Server, Star, X, Zap } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { norm } from '@janala/core';
+import { norm } from '@streamghor/core';
 import { Poster } from '../components/TitleCard';
 import { Button, Chip, Empty, F, Spinner, Zone } from '../components/ui';
 import { ensureMeta, resolveTitle, type SourceOption } from '../lib/engine';

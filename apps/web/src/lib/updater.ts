@@ -1,5 +1,5 @@
 /**
- * Auto-update for every Janala:
+ * Auto-update for every StreamGhor:
  *  • Android phone / TV : downloads the new app bundle in the background, switches on next launch
  *  • PC app (hub)        : the hub itself keeps the UI fresh (apps/hub/src/updater.ts); here we
  *                          only offer "reload" when it has a newer UI ready

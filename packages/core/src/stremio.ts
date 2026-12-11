@@ -57,21 +57,21 @@ export function manifest(o: { id: string; name: string; description: string; ver
     logo: o.logo,
     background: o.background,
     types: ['movie', 'series'],
-    idPrefixes: ['janala:'],
+    idPrefixes: ['streamghor:'],
     resources: ['catalog', 'meta', 'stream'],
     catalogs: [
-      { type: 'movie', id: 'janala-new', name: 'স্ট্রিমঘর · নতুন মুভি', extra },
-      { type: 'series', id: 'janala-new', name: 'স্ট্রিমঘর · নতুন সিরিজ', extra },
-      { type: 'movie', id: 'janala-trending', name: 'স্ট্রিমঘর · ট্রেন্ডিং', extra: [{ name: 'skip', isRequired: false }] },
-      { type: 'series', id: 'janala-trending', name: 'স্ট্রিমঘর · ট্রেন্ডিং', extra: [{ name: 'skip', isRequired: false }] },
+      { type: 'movie', id: 'streamghor-new', name: 'StreamGhor · নতুন মুভি', extra },
+      { type: 'series', id: 'streamghor-new', name: 'StreamGhor · নতুন সিরিজ', extra },
+      { type: 'movie', id: 'streamghor-trending', name: 'StreamGhor · ট্রেন্ডিং', extra: [{ name: 'skip', isRequired: false }] },
+      { type: 'series', id: 'streamghor-trending', name: 'StreamGhor · ট্রেন্ডিং', extra: [{ name: 'skip', isRequired: false }] },
     ],
     behaviorHints: { configurable: false, configurationRequired: false },
   };
 }
 
-export const stremioId = (key: string) => 'janala:' + encodeURIComponent(key);
+export const stremioId = (key: string) => 'streamghor:' + encodeURIComponent(key);
 export function parseId(id: string): { key: string; season?: number; episode?: number } | null {
-  const m = /^janala:([^:]+)(?::(\d+):(\d+))?$/.exec(id);
+  const m = /^streamghor:([^:]+)(?::(\d+):(\d+))?$/.exec(id);
   if (!m) return null;
   return { key: decodeURIComponent(m[1]), season: m[2] ? Number(m[2]) : undefined, episode: m[3] ? Number(m[3]) : undefined };
 }
@@ -116,15 +116,15 @@ export function toStreams(sources: StreamSource[], season?: number, episode?: nu
     for (const f of files) {
       const line = [f.quality, human(f.size)].filter(Boolean).join(' · ');
       if (f.format === 'web') {
-        streams.push({ name: 'স্ট্রিমঘর', title: `${s.serverName}\n${f.name}`, externalUrl: f.url });
+        streams.push({ name: 'StreamGhor', title: `${s.serverName}\n${f.name}`, externalUrl: f.url });
         continue;
       }
       streams.push({
-        name: `স্ট্রিমঘর\n${f.quality ?? ''}`.trim(),
+        name: `StreamGhor\n${f.quality ?? ''}`.trim(),
         title: `${s.serverName}${line ? ' · ' + line : ''}\n${f.name}`.slice(0, 200),
         url: f.url,
         subtitles: f.subs?.map((x, i) => ({ id: `${i}`, url: x.url, lang: /eng/i.test(x.label) ? 'eng' : /বাংলা|ben|bangla/i.test(x.label) ? 'ben' : /hindi|hin/i.test(x.label) ? 'hin' : x.label })),
-        behaviorHints: { notWebReady: !/\.mp4(\?|$)/i.test(f.url) || f.format === 'hls', bingeGroup: `janala-${s.serverName}-${f.quality ?? ''}` },
+        behaviorHints: { notWebReady: !/\.mp4(\?|$)/i.test(f.url) || f.format === 'hls', bingeGroup: `streamghor-${s.serverName}-${f.quality ?? ''}` },
       });
     }
   }
@@ -138,7 +138,7 @@ export interface AddonResponse {
   cache?: number;
 }
 
-/** Route one Stremio request: `path` like "/catalog/movie/janala-new/skip=100.json" (after the addon base). */
+/** Route one Stremio request: `path` like "/catalog/movie/streamghor-new/skip=100.json" (after the addon base). */
 export async function handleStremio(path: string, backend: AddonBackend, man: ReturnType<typeof manifest>): Promise<AddonResponse> {
   if (path === '/manifest.json') return { status: 200, body: man, cache: 3600 };
   const m = /^\/(catalog|meta|stream)\/(movie|series)\/([^/]+?)(?:\/([^/]+))?\.json$/.exec(path);
@@ -151,7 +151,7 @@ export async function handleStremio(path: string, backend: AddonBackend, man: Re
     const skip = Math.max(0, Number(extra.skip) || 0);
     let list = (await backend.catalog()).filter((t) => t.type === type);
     if (extra.search) list = search(list, extra.search, 200);
-    else if (id === 'janala-trending') list = list.filter((t) => t.hits > 0 || (t.meta?.rating ?? 0) >= 7).sort((a, b) => b.hits - a.hits || (b.meta?.rating ?? 0) - (a.meta?.rating ?? 0));
+    else if (id === 'streamghor-trending') list = list.filter((t) => t.hits > 0 || (t.meta?.rating ?? 0) >= 7).sort((a, b) => b.hits - a.hits || (b.meta?.rating ?? 0) - (a.meta?.rating ?? 0));
     else list = [...list].sort((a, b) => freshness(b) - freshness(a));
     if (extra.genre) list = list.filter((t) => (extra.genre === '4K' ? t.quality === '2160p' || t.categories.includes('4K') : t.categories.includes(extra.genre) || t.tags.includes(extra.genre)));
     return { status: 200, body: { metas: list.slice(skip, skip + PAGE).map(toMeta) }, cache: 600 };

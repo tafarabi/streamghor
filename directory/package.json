@@ -1,5 +1,5 @@
 {
-  "name": "@janala/directory",
+  "name": "@streamghor/directory",
   "version": "0.1.0",
   "private": true,
   "license": "AGPL-3.0-only",
@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "db:init": "wrangler d1 execute janala --remote --file=schema.sql",
+    "db:init": "wrangler d1 execute streamghor --remote --file=schema.sql",
     "typecheck": "tsc --noEmit -p ."
   },
   "devDependencies": {

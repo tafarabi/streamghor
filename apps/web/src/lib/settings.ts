@@ -10,7 +10,7 @@ export interface Settings {
   /** Android: use the built-in ExoPlayer instead of the web player */
   nativePlayer: boolean;
   /** Android player engine: VLC plays almost everything; ExoPlayer is the lighter fallback */
-  /** vlc / exo = Janala's own player; mx / vlcapp = that app; ask = Android's "Open with" every time */
+  /** vlc / exo = StreamGhor's own player; mx / vlcapp = that app; ask = Android's "Open with" every time */
   playerEngine: 'vlc' | 'exo' | 'mx' | 'vlcapp' | 'ask';
   /** Home rows kept on top, in this order (e.g. ['animation', 'anime']) */
   pinRows: string[];
@@ -40,9 +40,7 @@ const listeners = new Set<() => void>();
 
 function load(): Settings {
   try {
-    const saved = JSON.parse(localStorage.getItem('janala:settings') || '{}') as Partial<Settings>;
-    // the old placeholder address never existed — move everyone to the live directory
-    if (saved.directoryUrl === 'https://janala-directory.workers.dev' || saved.directoryUrl === 'https://janala-directory.janala-bd.workers.dev') delete saved.directoryUrl;
+    const saved = JSON.parse(localStorage.getItem('streamghor:settings') || '{}') as Partial<Settings>;
     // the old "external player" switch is now the "Ask every time" player choice
     if (saved.externalPlayer) Object.assign(saved, { externalPlayer: false, nativePlayer: true, playerEngine: 'ask' });
     return { ...DEFAULTS, ...saved };
@@ -58,7 +56,7 @@ export const settings = {
   set(patch: Partial<Settings>) {
     cache = { ...settings.get(), ...patch };
     try {
-      localStorage.setItem('janala:settings', JSON.stringify(cache));
+      localStorage.setItem('streamghor:settings', JSON.stringify(cache));
     } catch {
       /* private mode */
     }

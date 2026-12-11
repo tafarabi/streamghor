@@ -15,7 +15,7 @@ async def main():
         # ── TV remote: keys only ─────────────────────────────────────
         pg = await b.new_page(viewport={'width': 1920, 'height': 1080})
         await pg.goto(BASE + '?tv')
-        await pg.evaluate("localStorage.setItem('janala:settings', JSON.stringify({directoryUrl:'http://127.0.0.1:18087', onboarded:true, lang:'bn'})); localStorage.setItem('janala:dev','1')")
+        await pg.evaluate("localStorage.setItem('streamghor:settings', JSON.stringify({directoryUrl:'http://127.0.0.1:18087', onboarded:true, lang:'bn'})); localStorage.setItem('streamghor:dev','1')")
         await pg.reload(); await pg.wait_for_timeout(7000)
         f0 = await pg.evaluate(FOCUSED)
         check('T1 something is focused on start (hero Play)', f0 is not None and 'দেখুন' in f0, f0)
@@ -74,7 +74,7 @@ async def main():
         pages = ['#/', '#/browse/movies', '#/browse/series', '#/live', '#/search', '#/servers', '#/settings']
         for w, h in sizes:
             pg = await b.new_page(viewport={'width': w, 'height': h})
-            await pg.goto(BASE); await pg.evaluate("localStorage.setItem('janala:settings', JSON.stringify({directoryUrl:'http://127.0.0.1:18087', onboarded:true})); localStorage.setItem('janala:dev','1')")
+            await pg.goto(BASE); await pg.evaluate("localStorage.setItem('streamghor:settings', JSON.stringify({directoryUrl:'http://127.0.0.1:18087', onboarded:true})); localStorage.setItem('streamghor:dev','1')")
             await pg.reload(); await pg.wait_for_timeout(5000)
             bad = []
             for route in pages:

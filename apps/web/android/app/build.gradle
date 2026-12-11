@@ -19,26 +19,27 @@ android {
         }
     }
     // Stable signature so new APKs install over old ones. CI decodes the secret ANDROID_KEYSTORE_B64
-    // to janala.jks; without it, builds fall back to the normal debug key.
+    // to streamghor.jks; without it, builds fall back to the normal debug key.
     signingConfigs {
-        janala {
-            def ks = file(System.getenv('ANDROID_KEYSTORE') ?: 'janala.jks')
+        streamghor {
+            def ks = file(System.getenv('ANDROID_KEYSTORE') ?: 'streamghor.jks')
             if (ks.exists()) {
                 storeFile ks
                 storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
-                keyAlias 'janala'
+                // the alias inside the keystore; kept in the ANDROID_KEY_ALIAS secret so the key file decides it
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
                 keyPassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
             }
         }
     }
     buildTypes {
         debug {
-            if (file(System.getenv('ANDROID_KEYSTORE') ?: 'janala.jks').exists()) signingConfig signingConfigs.janala
+            if (file(System.getenv('ANDROID_KEYSTORE') ?: 'streamghor.jks').exists()) signingConfig signingConfigs.streamghor
         }
-        // the published APK is a release build (not debuggable) with the same Janala key, so phones see a
+        // the published APK is a release build (not debuggable) with the same StreamGhor key, so phones see a
         // normal app and it still installs over earlier versions
         release {
-            if (file(System.getenv('ANDROID_KEYSTORE') ?: 'janala.jks').exists()) signingConfig signingConfigs.janala
+            if (file(System.getenv('ANDROID_KEYSTORE') ?: 'streamghor.jks').exists()) signingConfig signingConfigs.streamghor
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

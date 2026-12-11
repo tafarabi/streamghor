@@ -1,12 +1,12 @@
-name = "janala-directory"
+name = "streamghor-directory"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 workers_dev = true
 
 [[d1_databases]]
 binding = "DB"
-database_name = "janala"
-database_id = "69e52423-7ce9-4bfc-a6f6-6e3650cb24f5"   # npx wrangler d1 create janala
+database_name = "streamghor"
+database_id = "REPLACE_WITH_YOUR_D1_ID"   # npx wrangler d1 create streamghor
 
 # Secrets (never commit them):
 #   npx wrangler secret put TMDB_KEY      (free key from themoviedb.org)

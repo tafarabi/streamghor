@@ -1,6 +1,6 @@
 import { Github, Heart, RefreshCw } from 'lucide-react';
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { PINNABLE_ROWS } from '@janala/core';
+import { PINNABLE_ROWS } from '@streamghor/core';
 import { Button, Chip, F, FocusWrap, Zone } from '../components/ui';
 import { t, useLang } from '../lib/i18n';
 import { isAndroid, platform } from '../lib/platform';
@@ -220,7 +220,7 @@ export function SettingsPage() {
         {s.directoryUrl && <Toggle on={s.shareServers} onPress={() => settings.set({ shareServers: !s.shareServers })} label={t('share')} sub={t('shareSub')} />}
         <div className="surface p-4">
           <p className="font-semibold">{lang === 'bn' ? 'Home-এ সবার ওপরে' : 'Keep on top of Home'}</p>
-          <p className="mb-3 text-sm text-white/55">{lang === 'bn' ? 'যে ধরনগুলো বেশি দেখেন, বেছে নিন, Home-এ সবার আগে থাকবে। (যা বেশি দেখেন, স্ট্রিমঘর নিজেও সেগুলো ওপরে আনে।)' : 'Pick the kinds you watch most, they stay at the top of Home. (StreamGhor also moves up what you watch most.)'}</p>
+          <p className="mb-3 text-sm text-white/55">{lang === 'bn' ? 'যে ধরনগুলো বেশি দেখেন, বেছে নিন, Home-এ সবার আগে থাকবে। (যা বেশি দেখেন, StreamGhor নিজেও সেগুলো ওপরে আনে।)' : 'Pick the kinds you watch most, they stay at the top of Home. (StreamGhor also moves up what you watch most.)'}</p>
           <div className="flex flex-wrap gap-2">
             {PINNABLE_ROWS.filter((r) => !['wrestling', 'shows', '4k'].includes(r.id)).map((r) => {
               const on = (s.pinRows ?? []).includes(r.id);

@@ -41,7 +41,7 @@ img {
   -webkit-user-drag: none;
 }
 
-.jl-word { animation: pageIn .5s ease-out .7s both; }
+.sg-word { animation: pageIn .5s ease-out .7s both; }
 @keyframes popIn {
   0% { opacity: 0; transform: scale(.4); }
   70% { opacity: 1; transform: scale(1.15); }
@@ -92,7 +92,7 @@ html.lite .animate-pageIn,
 html.lite .animate-fadeUp,
 html.lite .animate-fadeIn,
 html.lite .animate-float,
-html.lite .jl-word {
+html.lite .sg-word {
   animation: none !important;
 }
 html.lite .shadow-card,

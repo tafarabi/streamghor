@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Janala's own intro sounds, generated from scratch (no samples, no licences needed).
-Timing matches the logo animation: shutters open at ~0.15 s, play button pops at ~1.0 s.
+StreamGhor's own intro sounds, generated from scratch (no samples, no licences needed).
+Timing matches the logo animation: logo appears at ~0.15 s, play button pops at ~1.0 s.
 
     python3 scripts/make-intro-sounds.py   ->  build/sounds/intro-{chime,ektara,cinematic}.wav
 """

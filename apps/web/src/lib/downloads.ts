@@ -5,7 +5,7 @@
  * Streams that only play in a site's web player (format 'web') or segmented live/HLS are not downloadable.
  */
 import { registerPlugin } from '@capacitor/core';
-import type { MediaFile } from '@janala/core';
+import type { MediaFile } from '@streamghor/core';
 import { db } from './db';
 import { isAndroid } from './platform';
 

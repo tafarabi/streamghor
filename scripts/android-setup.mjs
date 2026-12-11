@@ -20,7 +20,7 @@ const appId = (readFileSync(join(web, 'capacitor.config.ts'), 'utf8').match(/app
 if (!appId) throw new Error('appId not found in capacitor.config.ts');
 const pkgDir = join(android, 'app/src/main/java', ...appId.split('.'));
 mkdirSync(pkgDir, { recursive: true });
-for (const f of ['ExternalPlayerPlugin.java', 'NativePlayerPlugin.java', 'DownloaderPlugin.java', 'DownloadService.java', 'PlayerUi.java', 'JanalaPlayerActivity.java', 'JanalaVlcActivity.java']) {
+for (const f of ['ExternalPlayerPlugin.java', 'NativePlayerPlugin.java', 'DownloaderPlugin.java', 'DownloadService.java', 'PlayerUi.java', 'StreamGhorPlayerActivity.java', 'StreamGhorVlcActivity.java']) {
   const text = readFileSync(join(web, 'android-extras', f), 'utf8').replace(/^package .*;/m, `package ${appId};`);
   writeFileSync(join(pkgDir, f), text);
 }
@@ -70,24 +70,24 @@ add('<application', `    <uses-permission android:name="android.permission.RECOR
 if (!m.includes('usesCleartextTraffic')) m = m.replace('<application', '<application\n        android:usesCleartextTraffic="true"\n        android:banner="@drawable/banner"');
 if (!m.includes('LEANBACK_LAUNCHER'))
   m = m.replace('<category android:name="android.intent.category.LAUNCHER" />', '<category android:name="android.intent.category.LAUNCHER" />\n                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />');
-if (!m.includes('JanalaPlayerActivity'))
+if (!m.includes('StreamGhorPlayerActivity'))
   m = m.replace('        </activity>\n', `        </activity>
         <activity
-            android:name=".JanalaPlayerActivity"
+            android:name=".StreamGhorPlayerActivity"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|uiMode|navigation"
             android:theme="@style/AppTheme.NoActionBar"
             android:screenOrientation="sensorLandscape"
             android:exported="false" />
 `);
-if (!m.includes('JanalaVlcActivity'))
-  m = m.replace('        <activity\n            android:name=".JanalaPlayerActivity"', `        <activity
-            android:name=".JanalaVlcActivity"
+if (!m.includes('StreamGhorVlcActivity'))
+  m = m.replace('        <activity\n            android:name=".StreamGhorPlayerActivity"', `        <activity
+            android:name=".StreamGhorVlcActivity"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|uiMode|navigation"
             android:theme="@style/AppTheme.NoActionBar"
             android:screenOrientation="sensorLandscape"
             android:exported="false" />
         <activity
-            android:name=".JanalaPlayerActivity"`);
+            android:name=".StreamGhorPlayerActivity"`);
 // the background downloader: a foreground service with a notification, awake with the screen off
 add('<application', `    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
