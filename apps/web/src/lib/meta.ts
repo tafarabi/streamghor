@@ -53,7 +53,8 @@ const yearOf = (m: CMeta) => Number(String(m.releaseInfo ?? m.year ?? '').slice(
 export async function cinemeta(q: string, year: number | undefined, type: string): Promise<Meta | null> {
   const kind = type === 'series' ? 'series' : 'movie';
   const search = await getJson<{ metas?: CMeta[] }>(`${CINEMETA}/catalog/${kind}/top/search=${encodeURIComponent(q)}.json`);
-  const hit = search?.metas && pickMatch(search.metas, q, year, (m) => ({ name: m.name, year: yearOf(m) }));
+  // a series folder carries the season's year, Cinemeta the first-air year: score the year strictly only for films
+  const hit = search?.metas && pickMatch(search.metas, q, year, (m) => ({ name: m.name, year: yearOf(m) }), kind === 'movie');
   if (!hit) return null;
   const full = (await getJson<{ meta?: CMeta }>(`${CINEMETA}/meta/${kind}/${hit.id}.json`))?.meta ?? hit;
   const rating = Number(full.imdbRating);

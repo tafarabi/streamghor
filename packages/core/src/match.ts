@@ -1,6 +1,7 @@
 /** Picks the right film or series out of a metadata search result (Cinemeta, TMDB). */
 
-export const normName = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').trim();
+// apostrophes are dropped, not spaced: FTP folders write "Devils" where the databases have "Devil's"
+export const normName = (s: string) => s.toLowerCase().normalize('NFKD').replace(/['’`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
 /** share of words the two names have in common (0…1) */
 function overlap(a: string, b: string) {

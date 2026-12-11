@@ -26,7 +26,7 @@ import {
 import { db } from './db';
 import { directory } from './directory';
 import { settings } from './settings';
-import { knownServers, probeAll } from './discover';
+import { knownServers, probeAll, type Known } from './discover';
 import { fetchMeta } from './meta';
 import { httpClient } from './http';
 import { isOldEngine } from './platform';
@@ -339,11 +339,14 @@ export async function discover(force = false) {
     const have = new Set(useStore.getState().servers.map((s) => s.id));
     const byUrl = new Map(known.map((k) => [k.u, k]));
     const total = known.length;
-    let done = 0;
+    // public internet playlists (iptv-org) work on every ISP: the 3 s probe, slowed by hundreds of dead
+    // BDIX checks at once, often misses them, so they skip it (detectServer below still checks them)
+    const isPublic = (k: Known) => !!k.tv && k.u.startsWith('https://');
+    const hits: { url: string; ms: number }[] = known.filter(isPublic).map((k) => ({ url: k.u, ms: 0 }));
+    let done = hits.length;
     let found = 0;
     useStore.setState({ discovery: { active: true, done, total, found } });
-    const hits: { url: string; ms: number }[] = [];
-    await probeAll(ctx(), known.map((k) => k.u), (url, ok, ms) => {
+    await probeAll(ctx(), known.filter((k) => !isPublic(k)).map((k) => k.u), (url, ok, ms) => {
       done++;
       if (ok) hits.push({ url, ms });
       if (done % (LITE ? 100 : 20) === 0 || done === total) useStore.setState({ discovery: { active: true, done, total, found } });
