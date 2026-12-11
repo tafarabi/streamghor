@@ -136,7 +136,7 @@ async function scanServer(s: ServerEntry) {
   }
   // found automatically and never scanned: make sure it's a media server before a full crawl
   if (s.source === 'discovered' && !s.lastScan && !(items.get(s.id)?.length) && !(await hasContent(s))) {
-    removeServer(s.id);
+    forgetServer(s.id);
     return;
   }
   useStore.setState({ scan: { active: true, server: s.name, items: 0 } });
@@ -156,7 +156,7 @@ async function scanServer(s: ServerEntry) {
     }
     if (!fresh.length && s.source === 'discovered') {
       // found automatically but holds nothing playable → drop it quietly
-      removeServer(s.id);
+      forgetServer(s.id);
       return;
     }
     const kept = newestFirst(fresh);
@@ -260,7 +260,7 @@ export async function init() {
     if (now !== pins) (pins = now), scheduleRebuild(50);
   });
   // clean up websites that an older version added as "servers"
-  for (const s of servers) if (s.source === 'discovered' && s.lastScan && !isLiveKind(s.kind) && !(items.get(s.id)?.length)) removeServer(s.id);
+  for (const s of servers) if (s.source === 'discovered' && s.lastScan && !isLiveKind(s.kind) && !(items.get(s.id)?.length)) forgetServer(s.id);
   rebuild();
   directory.whoami().then((w) => w && useStore.setState({ isp: w.isp }));
   directory.trending().then((list) => {
@@ -356,17 +356,20 @@ export async function discover(force = false) {
           const h = hits[i++];
           try {
             const d = await detectServer(ctx(), h.url);
-            if (d.kind === 'portal') continue; // portals are just link pages
-            const entry = toServerEntry(d, 'discovered');
-            if (have.has(entry.id)) continue;
-            const k = byUrl.get(h.url);
-            if (k?.n && (!entry.name || /^(index|h5ai|home|welcome|directory|ftp)/i.test(entry.name) || entry.name === new URL(entry.url).host)) entry.name = k.n;
-            entry.latencyMs = h.ms;
-            if (!(await hasContent(entry))) continue; // a website, not a media server
-            upsert(entry, { scan: false });
-            have.add(entry.id);
-            found++;
-            useStore.setState({ discovery: { active: true, done, total, found } });
+            // an ISP home page links to its real FTP / live TV servers: check those, as adding it by hand does
+            const list = d.kind === 'portal' ? await expandDiscovered(ctx(), d.discovered) : [d];
+            for (const x of list) {
+              const entry = toServerEntry(x, 'discovered');
+              if (have.has(entry.id)) continue;
+              const k = byUrl.get(h.url);
+              if (k?.n && (!entry.name || /^(index|h5ai|home|welcome|directory|ftp)/i.test(entry.name) || entry.name === new URL(entry.url).host)) entry.name = k.n;
+              if (x === d) entry.latencyMs = h.ms;
+              if (!(await hasContent(entry))) continue; // a website, not a media server
+              upsert(entry, { scan: false });
+              have.add(entry.id);
+              found++;
+              useStore.setState({ discovery: { active: true, done, total, found } });
+            }
           } catch {
             /* reachable but not a media server we understand */
           }
@@ -388,6 +391,16 @@ export async function discover(force = false) {
 
 export async function removeServer(id: string) {
   useStore.setState((s) => ({ servers: s.servers.map((x) => (x.id === id ? { ...x, enabled: false } : x)), channels: s.channels.filter((c) => c.serverId !== id) }));
+  items.delete(id);
+  await db.del('items:' + id);
+  await saveServers();
+  rebuild();
+}
+
+/** An automatically found server that came up empty: take it off the list (not just switch it off),
+ *  so the next discovery checks it again instead of skipping it for good. Removing by hand still switches off. */
+async function forgetServer(id: string) {
+  useStore.setState((s) => ({ servers: s.servers.filter((x) => x.id !== id), channels: s.channels.filter((c) => c.serverId !== id) }));
   items.delete(id);
   await db.del('items:' + id);
   await saveServers();
